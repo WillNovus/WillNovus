@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
 
 // The public origin of the site. Set SITE_URL on Render (see ../render.yaml), or change the fallback.
-const site = process.env.SITE_URL ?? 'https://ai.willnovus.com';
+const site = process.env.SITE_URL ?? 'https://willnovus.com';
 
 export default defineConfig({
 	site,

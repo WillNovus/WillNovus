@@ -1,4 +1,4 @@
-# ai.willnovus.com
+# willnovus.com
 
 Personal site of Will Gabriel: AI engineer, trained as a chemist. One page for now (a blog, a newsletter and a gallery are planned; see [Roadmap](#roadmap)), built with [Astro 7](https://astro.build) as a fully static site and deployed on [Render](https://render.com).
 
@@ -82,7 +82,7 @@ The site is one page today and will grow in stages. Each addition keeps the shee
 - [ ] One outcome metric for Trybe, once there is a real number to quote.
 - [ ] Role labels: check Trybe "Engineering Lead" and Kite "Data & ML Engineer" against the CV and LinkedIn.
 - [ ] Lab line in `src/sections/Research.astro`: check that "working with XPS, XRD, and SEM" matches the hands-on work.
-- [ ] Domain: add the `ai` CNAME record (see below).
+- [ ] Domain: point `willnovus.com` at Render (DNS records below).
 
 ## Deploy on Render
 
@@ -90,17 +90,20 @@ The Blueprint is at the **repo root** in [`../render.yaml`](../render.yaml). It 
 
 1. Push the `website` branch to GitHub.
 2. In Render: **New → Blueprint**, connect `WillNovus/WillNovus`, choose the **`website`** branch (the Blueprint file lives there), and apply. The first build runs `npm ci && npm run build` and publishes `dist/`.
-3. At your DNS provider for `willnovus.com`, add:
+3. Point the domain at Render. The Blueprint adds `willnovus.com`, and Render adds `www.willnovus.com` itself and redirects it to the root. In Namecheap: **Domain List → Manage → Advanced DNS**.
 
-   | Type  | Name | Value                         |
-   |-------|------|-------------------------------|
-   | CNAME | `ai` | `willnovus-ai.onrender.com`   |
+   First delete the parking records: the `www` CNAME to `parkingpage.namecheap.com`, the URL Redirect record on `@`, and any other `A`, `AAAA` or `CNAME` records on `@` or `www`. Leave `MX` and `TXT` records alone. Then add:
 
-   (Use the exact `.onrender.com` hostname Render shows if it differs.) Render issues the TLS certificate automatically once DNS resolves.
+   | Type  | Host  | Value                       | TTL   |
+   |-------|-------|-----------------------------|-------|
+   | A     | `@`   | `216.24.57.1`               | 1 min |
+   | CNAME | `www` | `willnovus-ai.onrender.com` | 1 min |
+
+   Check both values against the service's **Settings → Custom Domains** page in Render, which shows the exact records (the `.onrender.com` hostname gets a suffix if the name was taken). Render uses IPv4 only, so leave out `AAAA` records. Once DNS resolves, click **Verify**. Render then issues the TLS certificates. A 502 in the first few minutes after verification is normal.
 4. Every push to `website` that touches `site/` redeploys. Pushes elsewhere in the repo are ignored.
 
 To deploy from `main` later, merge `website` into `main` and change `branch` in `render.yaml` (or delete it: Render defaults to the repo's default branch).
 
-**Changing the domain:** update `domains` and `SITE_URL` in `render.yaml`, the fallback in `astro.config.mjs`, `domain` in `src/site.config.ts`, and the footer line in `scripts/og.html`. Then run `npm run build && npm run og`.
+**Changing the domain:** update `domains` and `SITE_URL` in `render.yaml`, the fallback in `astro.config.mjs` and `.env.example`, `domain` in `src/site.config.ts`, and the footer line in `scripts/og.html`. Then run `npm run build && npm run og`. A subdomain such as `ai.willnovus.com` needs only a CNAME to the `.onrender.com` hostname, and Render adds no `www` for it.
 
 Render serves `404.html` automatically for unknown paths. No rewrite rules are needed.

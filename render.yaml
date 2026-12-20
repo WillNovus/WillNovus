@@ -1,11 +1,12 @@
-# Render Blueprint for Will Gabriel's site (ai.willnovus.com).
+# Render Blueprint for Will Gabriel's site (willnovus.com).
 # Spec: https://render.com/docs/blueprint-spec
 #
 # Deploys the `website` branch. Render dashboard → New → Blueprint → pick this repo and the
-# `website` branch. Then add a CNAME record:  ai  →  willnovus-ai.onrender.com
+# `website` branch. DNS records for the domain are in site/README.md ("Deploy on Render").
 services:
   - type: web
     runtime: static
+    # Keep this name: Blueprints match services by name, so renaming it would create a new service.
     name: willnovus-ai
     branch: website
     # The site lives in ./site. Pushes that don't touch it don't trigger a build.
@@ -16,9 +17,10 @@ services:
       - key: NODE_VERSION
         value: "24"
       - key: SITE_URL
-        value: https://ai.willnovus.com
+        value: https://willnovus.com
+    # Render adds www.willnovus.com automatically and redirects it to the root domain.
     domains:
-      - ai.willnovus.com
+      - willnovus.com
     headers:
       - path: /*
         name: X-Content-Type-Options

@@ -13,7 +13,7 @@ export const SITE = {
 	description:
 		'I build production multi-agent systems, most recently a research platform that writes cited literature reviews for about $0.35. Next, I’m pointing that work at chemistry, materials, and energy.',
 	// Mirrors astro.config.mjs; display only.
-	domain: 'ai.willnovus.com',
+	domain: 'willnovus.com',
 	email: 'gabrielwill666@gmail.com',
 	whatsapp: { number: WHATSAPP, display: '+234 818 666 4800' },
 	// Your FIDE rating, e.g. '1850'. Empty shows "I'm a FIDE-rated player." with no number.
