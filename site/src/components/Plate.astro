@@ -1,0 +1,41 @@
+---
+/**
+ * The frame for every figure and photograph: crop-mark corners, a numbered head and a caption.
+ * Diagrams are "Fig."; photographs are "Plate", as in a journal or an atlas.
+ */
+interface Props {
+	kind?: 'Fig.' | 'Plate';
+	n: string;
+	title: string;
+	class?: string;
+}
+
+const { kind = 'Fig.', n, title, class: className } = Astro.props;
+---
+
+<figure class:list={['plate', className]} data-draw>
+	<div class="plate__head">
+		<span class="label plate__n">{kind} {n}</span>
+		<span class="label plate__title">{title}</span>
+	</div>
+	<slot />
+	{
+		Astro.slots.has('caption') && (
+			<figcaption class="plate__caption">
+				<slot name="caption" />
+			</figcaption>
+		)
+	}
+</figure>
+
+<style>
+	.plate__n {
+		flex: none;
+		color: var(--fg);
+		white-space: nowrap;
+	}
+
+	.plate__title {
+		text-align: right;
+	}
+</style>

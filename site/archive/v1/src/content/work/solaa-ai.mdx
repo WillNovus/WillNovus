@@ -1,0 +1,49 @@
+---
+title: Solaa AI
+org: Solaa AI · NTM Technologies
+role: Founding AI Engineer
+period: Sept 2025 – Mar 2026
+summary: A hierarchical multi-agent system that takes an academic research question from intake to a cited, verified report, streaming every step to the user as it happens.
+kind: client
+stack: [LangGraph, FastAPI, Server-Sent Events, Mem0, Qdrant, Next.js, Structured outputs]
+highlights:
+  - { value: '5', label: 'specialised agents coordinated by one supervisor' }
+  - { value: '3', label: 'routed paths: deep research, shallow research, conversation' }
+  - { value: 'HITL', label: 'human approval before the expensive writing phase' }
+links:
+  live: https://solaa.app
+featured: true
+order: 1
+---
+
+import AgentGraph from '../../components/AgentGraph.astro';
+
+## The problem
+
+Academic research is a long, multi-step job. You have to understand the question, find and rank sources, plan a structure, then write, edit and cite. A single prompt produces confident prose with invented references. Solaa needed a system that could do the whole job end to end while staying steerable and honest about its sources.
+
+## Architecture
+
+<AgentGraph />
+
+I designed the system as a **hierarchical multi-agent graph in LangGraph**. A supervisor coordinates specialised subgraphs (Researcher, Writer, Editor and Citation agents), each with its own tools and state, so every stage can be tested, traced and improved on its own.
+
+## Deterministic routing
+
+Not every request deserves a full research run. A routing layer built on **structured outputs** classifies each request as deep research, shallow web research or conversation. Confidence thresholds decide when the system should stop and **ask a clarifying question** instead of guessing.
+
+## Human in the loop
+
+Writing is the expensive phase. Before it starts, the user reviews the research direction and can **approve or steer** it. Runs heading the wrong way get corrected before they burn compute, and the user stays in control of the result.
+
+## Memory across sessions
+
+Users shouldn't have to re-explain themselves. I integrated **Mem0 with a dedicated Qdrant collection** to extract, index and inject user facts and preferences into the agent's context window, so personalisation carries across sessions.
+
+## A citation agent that checks the work
+
+A dedicated, programmatic **Citation Agent** audits each draft against known structural sources. It verifies and corrects hallucinated references before the final document is exported to DOCX.
+
+## Streaming everything
+
+The core interface is an **asynchronous FastAPI service** between the Next.js frontend, the LangGraph runtime and the data stores. Server-Sent Events push generated tokens, active tool calls and agent reasoning traces to the UI in real time, so users see the work as it happens rather than waiting on a spinner.

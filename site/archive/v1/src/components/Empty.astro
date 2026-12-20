@@ -1,0 +1,29 @@
+---
+interface Props {
+	title: string;
+	hint: string;
+}
+const { title, hint } = Astro.props;
+---
+
+<div class="empty">
+	<p class="empty__title serif">{title}</p>
+	<p class="muted">{hint}</p>
+	<slot />
+</div>
+
+<style>
+	.empty {
+		display: grid;
+		gap: 0.75rem;
+		justify-items: start;
+		padding: clamp(2.5rem, 6vw, 4rem);
+		border: 1px dashed var(--line-strong);
+		border-radius: var(--radius);
+	}
+
+	.empty__title {
+		font-size: var(--step-3);
+		line-height: 1.05;
+	}
+</style>

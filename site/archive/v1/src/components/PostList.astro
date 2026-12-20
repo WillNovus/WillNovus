@@ -1,0 +1,93 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { readingTime } from '../lib/content';
+import FormattedDate from './FormattedDate.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+	posts: CollectionEntry<'writing'>[];
+}
+const { posts } = Astro.props;
+---
+
+<ol role="list" class="posts">
+	{
+		posts.map((p, i) => (
+			<li data-reveal style={`--d:${i % 4}`}>
+				<a class="post spot" href={`/writing/${p.id}`}>
+					<span class="post__date label">
+						<FormattedDate date={p.data.pubDate} />
+					</span>
+					<span class="post__main">
+						<span class="post__title">
+							{p.data.title} {p.data.draft && <span class="draft-badge">Draft</span>}
+						</span>
+						<span class="post__desc muted">{p.data.description}</span>
+					</span>
+					<span class="post__meta label">{readingTime(p.body)} min</span>
+					<Icon name="arrow-up-right" size={20} class="post__icon" />
+				</a>
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	.posts {
+		border-top: 1px solid var(--line);
+	}
+
+	.post {
+		display: grid;
+		grid-template-columns: 9rem minmax(0, 1fr) 5rem 24px;
+		gap: 1.5rem;
+		align-items: baseline;
+		padding: 1.75rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.post__main {
+		display: grid;
+		gap: 0.4rem;
+	}
+
+	.post__title {
+		font-size: var(--step-2);
+		font-weight: 500;
+		letter-spacing: -0.04em;
+		line-height: 1.1;
+		transition: transform 0.5s var(--ease);
+	}
+
+	.post:hover .post__title {
+		transform: translateX(0.35rem);
+	}
+
+	.post__desc {
+		max-width: 62ch;
+	}
+
+	.post :global(.post__icon) {
+		align-self: center;
+		color: var(--fg-3);
+		transition:
+			color 0.3s,
+			transform 0.4s var(--ease);
+	}
+
+	.post:hover :global(.post__icon) {
+		color: var(--fg);
+		transform: translate(3px, -3px);
+	}
+
+	@media (max-width: 760px) {
+		.post {
+			grid-template-columns: 1fr;
+			gap: 0.6rem;
+		}
+		.post__meta,
+		.post :global(.post__icon) {
+			display: none;
+		}
+	}
+</style>

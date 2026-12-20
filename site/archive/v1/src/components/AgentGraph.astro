@@ -1,0 +1,194 @@
+---
+/**
+ * Architecture of the Solaa AI research system, drawn from the CV description.
+ * Pure SVG so it inherits the theme colours.
+ */
+type Node = { id: string; x: number; y: number; w: number; title: string; sub: string; dashed?: boolean; solid?: boolean };
+
+const H = 54;
+const nodes: Node[] = [
+	{ id: 'client', x: 20, y: 30, w: 150, title: 'Client', sub: 'Next.js' },
+	{ id: 'api', x: 230, y: 30, w: 190, title: 'FastAPI', sub: 'async REST · SSE stream' },
+	{ id: 'router', x: 480, y: 30, w: 210, title: 'Router', sub: 'structured output · conf. τ', solid: true },
+	{ id: 'memory', x: 770, y: 30, w: 210, title: 'Memory', sub: 'Mem0 + Qdrant', dashed: true },
+	{ id: 'chat', x: 250, y: 170, w: 200, title: 'Conversational', sub: 'direct answer' },
+	{ id: 'shallow', x: 480, y: 170, w: 210, title: 'Shallow research', sub: 'quick web lookup' },
+	{ id: 'deep', x: 720, y: 170, w: 210, title: 'Deep research', sub: 'hand-off to supervisor' },
+	{ id: 'researcher', x: 50, y: 330, w: 150, title: 'Researcher', sub: 'search · rank' },
+	{ id: 'hitl', x: 235, y: 330, w: 160, title: 'Human review', sub: 'approve · steer', dashed: true },
+	{ id: 'writer', x: 430, y: 330, w: 150, title: 'Writer', sub: 'draft sections' },
+	{ id: 'editor', x: 615, y: 330, w: 140, title: 'Editor', sub: 'structure · style' },
+	{ id: 'citation', x: 790, y: 330, w: 170, title: 'Citation agent', sub: 'audit · fix refs', solid: true },
+];
+
+const n = Object.fromEntries(nodes.map((x) => [x.id, x]));
+const right = (id: string) => [n[id].x + n[id].w, n[id].y + H / 2] as const;
+const left = (id: string) => [n[id].x, n[id].y + H / 2] as const;
+const top = (id: string) => [n[id].x + n[id].w / 2, n[id].y] as const;
+const bottom = (id: string) => [n[id].x + n[id].w / 2, n[id].y + H] as const;
+
+const h = (a: readonly [number, number], b: readonly [number, number]) => `M${a[0]} ${a[1]} L${b[0] - 6} ${b[1]}`;
+const curve = (a: readonly [number, number], b: readonly [number, number]) => {
+	const my = (a[1] + b[1]) / 2;
+	return `M${a[0]} ${a[1]} C${a[0]} ${my} ${b[0]} ${my} ${b[0]} ${b[1] - 6}`;
+};
+
+const edges = [
+	{ d: h(right('client'), left('api')) },
+	{ d: h(right('api'), left('router')) },
+	{ d: `M${right('router')[0]} ${right('router')[1]} L${left('memory')[0] - 6} ${left('memory')[1]}`, dashed: true },
+	{ d: curve(bottom('router'), top('chat')) },
+	{ d: `M${bottom('router')[0]} ${bottom('router')[1]} L${top('shallow')[0]} ${top('shallow')[1] - 6}` },
+	{ d: curve(bottom('router'), top('deep')) },
+	{ d: `M${bottom('deep')[0]} ${bottom('deep')[1]} L${bottom('deep')[0]} 274` },
+	{ d: h(right('researcher'), left('hitl')) },
+	{ d: h(right('hitl'), left('writer')) },
+	{ d: h(right('writer'), left('editor')) },
+	{ d: h(right('editor'), left('citation')) },
+	{ d: `M${bottom('citation')[0]} ${bottom('citation')[1]} L${bottom('citation')[0]} 432` },
+	// low-confidence clarification loop back to the client
+	{ d: 'M560 30 C520 -12 140 -12 95 24', dashed: true },
+];
+---
+
+<figure class="graph">
+	<div class="graph__scroll">
+		<svg viewBox="0 0 1000 500" role="img" aria-labelledby="graph-title graph-desc">
+			<title id="graph-title">Solaa AI hierarchical multi-agent architecture</title>
+			<desc id="graph-desc">
+				The client calls a FastAPI service that streams over SSE. A router classifies each request into
+				conversational, shallow research or deep research, asking a clarifying question when confidence is low.
+				Mem0 with Qdrant injects user memory. Deep research hands off to a supervisor subgraph: researcher,
+				human review, writer, editor and citation agent, ending in a verified DOCX export.
+			</desc>
+			<defs>
+				<marker id="arrow" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+					<path d="M0 0 L10 5 L0 10 z" fill="currentColor"></path>
+				</marker>
+			</defs>
+
+			<g transform="translate(0 30)">
+			<!-- supervisor subgraph container -->
+			<rect x="20" y="280" width="960" height="130" rx="18" class="graph__group"></rect>
+			<text x="40" y="308" class="graph__label">SUPERVISOR · DEEP-RESEARCH SUBGRAPH</text>
+
+			{
+				edges.map((e) => (
+					<path d={e.d} class:list={['graph__edge', { 'graph__edge--dashed': e.dashed }]} marker-end="url(#arrow)" />
+				))
+			}
+
+			<text x="330" y="-12" class="graph__note" text-anchor="middle">conf &lt; τ → ask a clarifying question</text>
+			<text x="890" y="458" class="graph__note" text-anchor="middle">verified report.docx</text>
+
+			{
+				nodes.map((node) => (
+					<g class:list={['graph__node', { 'graph__node--dashed': node.dashed, 'graph__node--solid': node.solid }]}>
+						<rect x={node.x} y={node.y} width={node.w} height={H} rx="12" />
+						<text x={node.x + 16} y={node.y + 23} class="graph__title">
+							{node.title}
+						</text>
+						<text x={node.x + 16} y={node.y + 41} class="graph__sub">
+							{node.sub}
+						</text>
+					</g>
+				))
+			}
+			</g>
+		</svg>
+	</div>
+	<figcaption>Request flow: routing, memory injection and the supervised research subgraph.</figcaption>
+</figure>
+
+<style>
+	.graph {
+		margin-block: 2.5em !important;
+		color: var(--fg);
+	}
+
+	.graph__scroll {
+		overflow-x: auto;
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		padding: 1rem;
+		background: var(--surface);
+	}
+
+	svg {
+		min-width: 720px;
+		width: 100%;
+		height: auto;
+	}
+
+	.graph__group {
+		fill: none;
+		stroke: var(--line-strong);
+		stroke-dasharray: 2 5;
+	}
+
+	.graph__label,
+	.graph__note {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		letter-spacing: 0.06em;
+		fill: var(--fg-3);
+	}
+
+	.graph__note {
+		letter-spacing: 0;
+		font-size: 12px;
+		fill: var(--fg-2);
+	}
+
+	.graph__edge {
+		fill: none;
+		stroke: var(--fg-3);
+		stroke-width: 1.2;
+	}
+
+	.graph__edge--dashed {
+		stroke-dasharray: 4 4;
+	}
+
+	.graph__node rect {
+		fill: var(--bg);
+		stroke: var(--line-strong);
+		stroke-width: 1;
+	}
+
+	.graph__node--dashed rect {
+		stroke-dasharray: 4 3;
+		stroke: var(--fg-2);
+	}
+
+	.graph__node--solid rect {
+		fill: var(--fg);
+		stroke: var(--fg);
+	}
+
+	.graph__title {
+		font-family: var(--font-sans);
+		font-size: 15px;
+		font-weight: 550;
+		letter-spacing: -0.02em;
+		fill: var(--fg);
+	}
+
+	.graph__sub {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		fill: var(--fg-3);
+	}
+
+	.graph__node--solid .graph__title {
+		fill: var(--bg);
+	}
+
+	.graph__node--solid .graph__sub {
+		fill: color-mix(in oklab, var(--bg) 65%, var(--fg));
+	}
+
+	marker path {
+		fill: var(--fg-3);
+	}
+</style>

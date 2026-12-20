@@ -1,0 +1,162 @@
+---
+import Empty from '../components/Empty.astro';
+import Icon from '../components/Icon.astro';
+import Base from '../layouts/Base.astro';
+import { library } from '../lib/content';
+
+const entries = await library();
+const order = { reading: 0, read: 1, queued: 2 } as const;
+const groups = [
+	{ kind: 'book', title: 'Books' },
+	{ kind: 'paper', title: 'Papers' },
+	{ kind: 'essay', title: 'Essays' },
+	{ kind: 'talk', title: 'Talks' },
+] as const;
+
+const byKind = groups
+	.map((g) => ({
+		...g,
+		items: entries
+			.filter((e) => e.data.kind === g.kind)
+			.sort(
+				(a, b) =>
+					order[a.data.status] - order[b.data.status] ||
+					Number(b.data.favorite) - Number(a.data.favorite) ||
+					(b.data.year ?? 0) - (a.data.year ?? 0),
+			),
+	}))
+	.filter((g) => g.items.length > 0);
+---
+
+<Base title="Library" description="Books, papers and essays that shaped how I think about building AI systems.">
+	<section class="page-head container">
+		<p class="label" data-reveal>Library · {entries.length} entries</p>
+		<h1 class="display" data-reveal style="--d:1">The <span class="serif">library.</span></h1>
+		<p class="lede" data-reveal style="--d:2">
+			Books, papers and essays that changed how I build, with a line on why each one mattered.
+		</p>
+	</section>
+
+	<div class="container block">
+		{
+			byKind.length === 0 ? (
+				<Empty title="Shelves are being stocked." hint="Books and papers with notes, coming soon." />
+			) : (
+				byKind.map((g) => (
+					<section class="shelf" aria-labelledby={`shelf-${g.kind}`}>
+						<h2 class="label shelf__title" id={`shelf-${g.kind}`}>
+							{g.title} · {g.items.length}
+						</h2>
+						<ol role="list" class="entries">
+							{g.items.map((e) => {
+								const Tag = e.data.url ? 'a' : 'div';
+								return (
+									<li data-reveal>
+										<Tag
+											class="entry spot"
+											{...(e.data.url ? { href: e.data.url, target: '_blank', rel: 'noopener' } : {})}
+										>
+											<span class="entry__year mono">{e.data.year ?? '—'}</span>
+											<span class="entry__main">
+												<span class="entry__title">
+													{e.data.title}
+													{e.data.favorite && (
+														<span class="entry__fav" title="Favourite">
+															✦
+														</span>
+													)}
+												</span>
+												<span class="entry__authors muted">{e.data.authors}</span>
+												{e.data.note && <span class="entry__note serif">{e.data.note}</span>}
+											</span>
+											<span class="entry__side">
+												{e.data.status !== 'read' && <span class="chip">{e.data.status}</span>}
+												{e.data.draft && <span class="draft-badge">Draft</span>}
+												{e.data.url && <Icon name="arrow-up-right" />}
+											</span>
+										</Tag>
+									</li>
+								);
+							})}
+						</ol>
+					</section>
+				))
+			)
+		}
+	</div>
+</Base>
+
+<style>
+	.page-head {
+		display: grid;
+		gap: 1.75rem;
+		padding-top: clamp(3rem, 8vw, 6rem);
+		padding-bottom: clamp(3rem, 6vw, 5rem);
+	}
+
+	.block {
+		display: grid;
+		gap: clamp(3rem, 6vw, 5rem);
+		padding-bottom: clamp(5rem, 10vw, 8rem);
+	}
+
+	.shelf__title {
+		margin-bottom: 1rem;
+	}
+
+	.entries {
+		border-top: 1px solid var(--line);
+	}
+
+	.entry {
+		display: grid;
+		grid-template-columns: 5rem minmax(0, 1fr) auto;
+		gap: 1.5rem;
+		padding-block: 1.5rem;
+		border-bottom: 1px solid var(--line);
+		align-items: baseline;
+	}
+
+	.entry__year {
+		font-size: 0.8rem;
+		color: var(--fg-3);
+	}
+
+	.entry__main {
+		display: grid;
+		gap: 0.25rem;
+	}
+
+	.entry__title {
+		font-size: var(--step-1);
+		font-weight: 500;
+		letter-spacing: -0.03em;
+	}
+
+	.entry__fav {
+		margin-left: 0.4rem;
+		font-size: 0.8em;
+	}
+
+	.entry__note {
+		margin-top: 0.4rem;
+		font-size: 1.15rem;
+		line-height: 1.35;
+		color: var(--fg);
+		max-width: 60ch;
+	}
+
+	.entry__side {
+		display: flex;
+		gap: 0.6rem;
+		align-items: center;
+		color: var(--fg-3);
+	}
+
+	@media (max-width: 640px) {
+		.entry {
+			grid-template-columns: 1fr;
+			gap: 0.5rem;
+		}
+	}
+</style>

@@ -1,0 +1,516 @@
+---
+import { Picture } from 'astro:assets';
+import portrait from '../assets/portrait.jpg';
+import Icon from '../components/Icon.astro';
+import SectionHead from '../components/SectionHead.astro';
+import { SITE } from '../site.config';
+
+// The path in the copy: chemistry → computation → machine learning → AI systems → (next) AI × science.
+const path = [
+	{ t: 'Chemistry', s: 'matter and energy' },
+	{ t: 'Computation', s: 'modelling systems' },
+	{ t: 'Machine learning', s: 'learning from data' },
+	{ t: 'AI systems', s: 'software that reasons' },
+	{ t: 'AI × science', s: 'next', next: true },
+];
+
+// Tools as element tiles, after the CV's "schema of the Periodic Table".
+const tools = [
+	{ s: 'Py', n: 'Python' },
+	{ s: 'Rs', n: 'Rust' },
+	{ s: 'Pt', n: 'PyTorch' },
+	{ s: 'Sk', n: 'scikit-learn' },
+	{ s: 'Lg', n: 'LangGraph' },
+	{ s: 'Fa', n: 'FastAPI' },
+	{ s: 'Pg', n: 'PostgreSQL' },
+	{ s: 'Mg', n: 'MongoDB' },
+	{ s: 'Qd', n: 'Qdrant' },
+	{ s: 'Rd', n: 'Redis' },
+	{ s: 'Dk', n: 'Docker' },
+	{ s: 'Ks', n: 'Kubernetes' },
+	{ s: 'Aw', n: 'AWS' },
+	{ s: 'Gc', n: 'GCP' },
+];
+
+const rating = SITE.fideRating ? ` (${SITE.fideRating})` : '';
+---
+
+<section class="section about" id="about" aria-labelledby="about-title">
+	<div class="container">
+		<SectionHead index="03" label="About" id="about-title">
+			<Fragment slot="title">From chemistry to <em>computation.</em></Fragment>
+		</SectionHead>
+
+		<ol class="path" data-draw aria-label="The path so far">
+			{
+				path.map((step, i) => (
+					<li class:list={['path__step draw-fade', { 'is-next': step.next }]} style={`--i:${i * 2.2}; --base: 200ms`}>
+						<span class="path__node" aria-hidden="true" />
+						<span class="path__n mono">{String(i + 1).padStart(2, '0')}</span>
+						<span class="path__t">{step.t}</span>
+						<span class="path__s">{step.s}</span>
+					</li>
+				))
+			}
+		</ol>
+
+		<div class="grid about__grid">
+			<figure class="plate about__portrait" data-reveal>
+				<div class="plate__head">
+					<span class="label about__plate-n">Plate I</span>
+					<span class="label">Portrait</span>
+				</div>
+				<Picture
+					src={portrait}
+					alt="Will Gabriel: white collar, black tie and black sweater, against a pale backdrop."
+					formats={['avif', 'webp']}
+					widths={[360, 560, 780]}
+					sizes="(max-width: 900px) min(100vw - 4rem, 26rem), 26rem"
+					class="about__img"
+					loading="lazy"
+					decoding="async"
+				/>
+			</figure>
+
+			<div class="about__text">
+				<div class="body" data-reveal>
+					<p>
+						I studied Industrial Chemistry, where I learned to think about matter, energy, and the systems that govern them.
+						Over time I became more interested in modelling those systems than measuring them. That led me to computation,
+						then to machine learning, then to building AI systems for a living.
+					</p>
+					<p>
+						Since then I’ve worked across data engineering, applied ML, computer vision, NLP, and production AI
+						infrastructure. I was the founding AI engineer at Solaa AI, led engineering on Trybe, and built data and ML
+						systems at Kite Financial.
+					</p>
+					<p>
+						What ties it together is an interest in systems: how the parts interact, where complexity comes from, and how
+						an idea from one discipline can unlock a problem in another. That’s why the work I want to do next sits where
+						machine learning meets the physical sciences: materials discovery, cheminformatics, and energy technology.
+					</p>
+				</div>
+
+				<p class="about__mission" data-reveal>
+					I want to build intelligent technology that expands what people can do and improves the material conditions of
+					life.
+				</p>
+
+				<div class="tools" data-reveal>
+					<h3 class="label tools__title">Tools I work with</h3>
+					<ul class="tools__grid">
+						{
+							tools.map((tool, i) => (
+								<li class="tool">
+									<span class="tool__z">{i + 1}</span>
+									<span class="tool__s" aria-hidden="true">
+										{tool.s}
+									</span>
+									<span class="tool__n">{tool.n}</span>
+								</li>
+							))
+						}
+					</ul>
+				</div>
+			</div>
+		</div>
+
+		<div class="offclock" aria-labelledby="offclock-title">
+			<div class="offclock__head" data-draw>
+				<span class="reg offclock__reg offclock__reg--l" aria-hidden="true"></span>
+				<span class="label">Beyond the stack</span>
+				<span class="offclock__line draw-x" aria-hidden="true"></span>
+				<span class="reg offclock__reg offclock__reg--r" aria-hidden="true"></span>
+			</div>
+			<h3 class="offclock__title" id="offclock-title" data-reveal>Off the <em>clock.</em></h3>
+
+			<ul class="offclock__list">
+				<li class="interest" data-draw>
+					<svg class="fig interest__icon" viewBox="0 0 48 48" aria-hidden="true">
+						{
+							[0, 1, 2, 3].flatMap((r) =>
+								[0, 1, 2, 3].map((c) => (
+									<rect
+										class:list={['draw-fade', { 'is-dark': (r + c) % 2 === 1 }]}
+										x={4 + c * 10}
+										y={4 + r * 10}
+										width="10"
+										height="10"
+										style={`--i:${(r + c) * 0.3}`}
+									/>
+								)),
+							)
+						}
+						<path class="draw interest__path" pathLength="1" d="M9 39 V19 H19" style="--base: 500ms" />
+						<circle class="draw-fade interest__dot" cx="9" cy="39" r="2.2" style="--base: 300ms" />
+						<circle class="draw-fade interest__dot" cx="19" cy="19" r="2.2" style="--base: 1200ms" />
+					</svg>
+					<h4 class="interest__title">Chess</h4>
+					<p>
+						I’m a FIDE-rated player{rating}. Chess is where I learned to sit with uncertainty and distrust the obvious
+						move.
+					</p>
+					<a class="meta-link interest__link" href={SITE.links.chess} target="_blank" rel="noopener me">
+						Challenge me on Chess.com <Icon name="arrow-up-right" size={12} />
+						<span class="sr-only">(opens in a new tab)</span>
+					</a>
+				</li>
+
+				<li class="interest" data-draw>
+					<svg class="fig interest__icon" viewBox="0 0 48 48" aria-hidden="true">
+						<circle class="draw" pathLength="1" cx="19" cy="24" r="13" />
+						<circle class="draw" pathLength="1" cx="29" cy="24" r="13" style="--i: 2" />
+						<line class="draw-fade interest__axis" x1="24" y1="8" x2="24" y2="40" style="--base: 900ms" />
+						<circle class="draw-fade interest__dot" cx="24" cy="24" r="2.2" style="--base: 1100ms" />
+					</svg>
+					<h4 class="interest__title">The big questions</h4>
+					<p>
+						Philosophy of science, the nature of intelligence, and AI safety: what it will take to build increasingly
+						capable systems we can trust.
+					</p>
+				</li>
+
+				<li class="interest" data-draw>
+					<svg class="fig interest__icon" viewBox="0 0 48 48" aria-hidden="true">
+						<circle class="draw" pathLength="1" cx="24" cy="24" r="16" />
+						<ellipse class="draw" pathLength="1" cx="24" cy="24" rx="16" ry="5.5" style="--i: 2" />
+						<ellipse class="draw" pathLength="1" cx="24" cy="24" rx="6.5" ry="16" style="--i: 4" />
+						<!-- A state vector to the point on the sphere: the globe doubles as a Bloch sphere. -->
+						<line class="draw-fade" x1="24" y1="24" x2="33.6" y2="13.5" style="--base: 1000ms" />
+						<circle class="draw-fade interest__dot" cx="35" cy="12" r="2" style="--base: 1100ms" />
+					</svg>
+					<h4 class="interest__title">The frontier</h4>
+					<p>I follow robotics, world models, autonomous systems, and quantum computing closely.</p>
+				</li>
+			</ul>
+		</div>
+	</div>
+</section>
+
+<style>
+	/* The path: five stations on one line. */
+	.path {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: var(--gutter);
+		margin-bottom: clamp(4rem, 8vw, 6rem);
+		padding-top: 1.4rem;
+	}
+
+	/*
+	 * The line: solid through the four stations behind me, dashed from the fourth onward.
+	 * Station k sits at k × (column + gutter), so the fourth is at 60% + 0.6 gutters.
+	 */
+	.path::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+		height: 1px;
+		background:
+			linear-gradient(to right, var(--line-3) calc(60% + 0.6 * var(--gutter)), transparent 0),
+			repeating-linear-gradient(to right, var(--line-3) 0 3px, transparent 3px 7px);
+		transform-origin: left center;
+		transition: transform 1.8s var(--ease-draw);
+	}
+
+	:global(.js) .path::before {
+		transform: scaleX(0);
+	}
+
+	:global(.js) .path:global(.is-in)::before {
+		transform: none;
+	}
+
+	.path__step {
+		position: relative;
+		display: grid;
+		gap: 0.3rem;
+	}
+
+	.path__node {
+		position: absolute;
+		top: calc(-1.4rem - 4.5px);
+		left: 0;
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: var(--fg);
+	}
+
+	.path__step.is-next .path__node {
+		background: var(--bg);
+		border: 1px solid var(--fg);
+	}
+
+	.path__n {
+		font-size: 0.7rem;
+		color: var(--meta);
+	}
+
+	.path__t {
+		font-family: var(--font-serif);
+		font-size: clamp(1.2rem, 1rem + 0.6vw, 1.55rem);
+		line-height: 1.1;
+		color: var(--fg);
+	}
+
+	.path__s {
+		font-size: 0.8125rem;
+		color: var(--fg-2);
+	}
+
+	.path__step.is-next .path__t {
+		font-style: italic;
+	}
+
+	@media (max-width: 760px) {
+		.path {
+			grid-template-columns: 1fr;
+			gap: 1.4rem;
+			padding: 0 0 0 1.75rem;
+		}
+
+		.path::before {
+			left: 4px;
+			right: auto;
+			top: 0.4rem;
+			bottom: 0.4rem;
+			width: 1px;
+			height: auto;
+			background: var(--line-3);
+			transform-origin: center top;
+		}
+
+		:global(.js) .path::before {
+			transform: scaleY(0);
+		}
+
+		.path__node {
+			top: 0.45rem;
+			left: calc(-1.75rem);
+		}
+	}
+
+	/* Portrait and text */
+	.about__grid {
+		row-gap: 3rem;
+	}
+
+	.about__portrait {
+		grid-column: 1 / span 4;
+		align-self: start;
+		position: sticky;
+		top: calc(var(--header-h) + 2rem);
+	}
+
+	.about__plate-n {
+		color: var(--fg);
+	}
+
+	.about__portrait :global(.about__img) {
+		width: 100%;
+		aspect-ratio: 4 / 5;
+		object-fit: cover;
+		object-position: 50% 30%;
+	}
+
+	.about__text {
+		grid-column: 6 / span 7;
+	}
+
+	.about__mission {
+		margin-block: clamp(2.5rem, 5vw, 3.5rem);
+		padding-left: clamp(1.25rem, 2.5vw, 2rem);
+		border-left: 1px solid var(--line-3);
+		font-family: var(--font-serif);
+		font-size: clamp(1.65rem, 1.25rem + 1.3vw, 2.4rem);
+		line-height: 1.15;
+		color: var(--fg);
+		text-wrap: balance;
+	}
+
+	@media (max-width: 900px) {
+		/* Relative, not static: the crop marks are positioned against the plate itself. */
+		.about__portrait {
+			grid-column: 1 / -1;
+			position: relative;
+			top: auto;
+			max-width: 26rem;
+		}
+
+		.about__text {
+			grid-column: 1 / -1;
+		}
+	}
+
+	/* Tools as element tiles */
+	.tools__title {
+		margin-bottom: 1rem;
+		font-weight: 450;
+	}
+
+	.tools__grid {
+		display: grid;
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+		gap: 6px;
+	}
+
+	.tool {
+		position: relative;
+		display: grid;
+		align-content: space-between;
+		aspect-ratio: 1 / 1.08;
+		padding: 0.45rem 0.5rem 0.5rem;
+		border: 1px solid var(--line-2);
+		background: var(--panel);
+		transition:
+			border-color 0.4s var(--ease),
+			background-color 0.4s var(--ease);
+	}
+
+	.tool:hover {
+		border-color: var(--fg-2);
+		background: var(--graphite);
+	}
+
+	.tool__z {
+		font-family: var(--font-mono);
+		font-size: 0.6rem;
+		color: var(--meta);
+		line-height: 1;
+	}
+
+	.tool__s {
+		font-family: var(--font-mono);
+		font-size: clamp(1.05rem, 0.85rem + 0.6vw, 1.4rem);
+		font-weight: 500;
+		letter-spacing: -0.02em;
+		color: var(--fg);
+		line-height: 1;
+	}
+
+	.tool__n {
+		font-size: 0.62rem;
+		line-height: 1.2;
+		color: var(--fg-2);
+		overflow-wrap: anywhere;
+	}
+
+	@media (max-width: 520px) {
+		.tools__grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
+	/* Off the clock */
+	.offclock {
+		margin-top: clamp(5rem, 10vw, 8rem);
+	}
+
+	.offclock__head {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+	}
+
+	.offclock__line {
+		flex: 1;
+		height: 1px;
+		background: var(--line-2);
+	}
+
+	.offclock__reg {
+		top: 50%;
+	}
+
+	.offclock__reg--l {
+		left: calc(-1 * var(--frame-inset));
+	}
+
+	.offclock__reg--r {
+		left: calc(100% + var(--frame-inset));
+	}
+
+	.offclock__title {
+		margin-top: clamp(1.5rem, 3vw, 2.25rem);
+		font-size: var(--t-h3);
+	}
+
+	.offclock__list {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--gutter);
+		margin-top: clamp(2rem, 4vw, 3rem);
+	}
+
+	.interest {
+		display: grid;
+		align-content: start;
+		gap: 0.75rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--line);
+	}
+
+	.interest__icon {
+		width: 48px;
+		height: 48px;
+		margin-bottom: 0.5rem;
+	}
+
+	.interest :global(.interest__icon rect) {
+		stroke: var(--line-2);
+		fill: transparent;
+	}
+
+	.interest :global(.interest__icon rect.is-dark) {
+		fill: rgb(217 213 202 / 0.07);
+	}
+
+	.interest :global(.interest__icon circle),
+	.interest :global(.interest__icon ellipse) {
+		stroke: var(--fg-2);
+	}
+
+	.interest :global(.interest__path) {
+		stroke: var(--fg);
+		stroke-width: 1.4;
+	}
+
+	.interest :global(.interest__axis) {
+		stroke: var(--line-3);
+		stroke-dasharray: 2 3;
+	}
+
+	.interest :global(.interest__dot) {
+		fill: var(--fg);
+		stroke: none !important;
+	}
+
+	.interest__title {
+		font-family: var(--font-serif);
+		font-size: 1.6rem;
+		line-height: 1.1;
+	}
+
+	.interest p {
+		font-size: 0.95rem;
+		line-height: 1.6;
+	}
+
+	.interest__link {
+		margin-top: 0.25rem;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+	}
+
+	@media (max-width: 900px) {
+		.offclock__list {
+			grid-template-columns: 1fr;
+			gap: 2.5rem;
+		}
+	}
+</style>

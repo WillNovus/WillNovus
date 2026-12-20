@@ -1,0 +1,276 @@
+---
+import { SITE } from '../site.config';
+import Icon from './Icon.astro';
+import Mark from './Mark.astro';
+
+const nav = [
+	{ id: 'work', index: '02', label: 'Work' },
+	{ id: 'about', index: '03', label: 'About' },
+	{ id: 'research', index: '04', label: 'Research' },
+	{ id: 'contact', index: '05', label: 'Contact' },
+];
+---
+
+<header class="site-header" data-header>
+	<div class="container site-header__inner">
+		<a class="brand" href="/#top" aria-label={`${SITE.name}, back to top`} data-sky-clear="fixed">
+			<Mark class="brand__mark" />
+			<span class="brand__name">{SITE.name}</span>
+		</a>
+
+		<nav class="nav" id="site-nav" aria-label="Sections">
+			<ul class="nav__list">
+				{
+					nav.map((l) => (
+						<li>
+							<a class="nav__link" href={`/#${l.id}`} data-spy={l.id} data-sky-clear="fixed">
+								<span class="nav__index">{l.index}</span>
+								<span class="nav__text">{l.label}</span>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+
+		<button class="menu-btn" type="button" data-menu aria-controls="site-nav" aria-expanded="false" data-sky-clear="fixed">
+			<span class="menu-btn__label" data-menu-label>Menu</span>
+			<Icon name="menu" size={18} class="menu-btn__open" />
+			<Icon name="close" size={18} class="menu-btn__close" />
+		</button>
+	</div>
+</header>
+
+<style>
+	.site-header {
+		position: fixed;
+		inset: 0 0 auto;
+		z-index: 50;
+		height: var(--header-h);
+		border-bottom: 1px solid transparent;
+		transition:
+			background-color 0.5s var(--ease),
+			border-color 0.5s var(--ease);
+	}
+
+	.site-header[data-scrolled] {
+		background: rgb(17 19 24 / 0.8);
+		-webkit-backdrop-filter: blur(14px);
+		backdrop-filter: blur(14px);
+		border-bottom-color: var(--line);
+	}
+
+	.site-header__inner {
+		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 2rem;
+	}
+
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.75rem;
+		color: var(--fg);
+		font-size: 0.9375rem;
+		font-weight: 500;
+		letter-spacing: -0.01em;
+	}
+
+	.brand :global(.brand__mark) {
+		transition: transform 0.9s var(--ease);
+	}
+
+	/* A hexagon turned through 60° lands on itself: the hover is a quiet click into place. */
+	.brand:hover :global(.brand__mark) {
+		transform: rotate(60deg);
+	}
+
+	.nav__list {
+		display: flex;
+		gap: clamp(1.25rem, 2.6vw, 2.25rem);
+	}
+
+	.nav__link {
+		position: relative;
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.5rem;
+		padding-block: 0.5rem;
+		font-size: 0.875rem;
+		color: var(--fg-2);
+		transition: color 0.3s var(--ease);
+	}
+
+	.nav__index {
+		font-family: var(--font-mono);
+		font-size: 0.65rem;
+		letter-spacing: 0.04em;
+		color: var(--meta);
+	}
+
+	.nav__link::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 1px;
+		background: var(--fg);
+		transform: scaleX(0);
+		transform-origin: left center;
+		transition: transform 0.6s var(--ease);
+	}
+
+	.nav__link:hover,
+	.nav__link[aria-current] {
+		color: var(--fg);
+	}
+
+	.nav__link[aria-current]::after {
+		transform: none;
+	}
+
+	.menu-btn {
+		display: none;
+		align-items: center;
+		gap: 0.6rem;
+		height: 40px;
+		padding-inline: 0.85rem;
+		border: 1px solid var(--line-2);
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		color: var(--fg);
+	}
+
+	.menu-btn :global(.menu-btn__close) {
+		display: none;
+	}
+
+	@media (max-width: 760px) {
+		.menu-btn {
+			display: inline-flex;
+		}
+
+		.nav {
+			position: fixed;
+			inset: var(--header-h) 0 0;
+			padding: 2rem var(--gutter) 3rem;
+			background: var(--bg);
+			opacity: 0;
+			visibility: hidden;
+			transform: translateY(-6px);
+			transition:
+				opacity 0.4s var(--ease),
+				transform 0.4s var(--ease),
+				visibility 0.4s;
+		}
+
+		.nav__list {
+			flex-direction: column;
+			gap: 0;
+		}
+
+		.nav__link {
+			display: flex;
+			gap: 1rem;
+			padding-block: 1.15rem;
+			border-bottom: 1px solid var(--line);
+			font-family: var(--font-serif);
+			font-size: 2.4rem;
+			line-height: 1;
+			color: var(--fg);
+		}
+
+		.nav__index {
+			font-size: 0.75rem;
+		}
+
+		.nav__link::after {
+			display: none;
+		}
+
+		/*
+		 * While the menu is open the header drops its blur: a backdrop-filter makes the header, not
+		 * the viewport, the containing block of the fixed menu, which would then collapse into the
+		 * header. The blur comes back only after the menu has faded out.
+		 */
+		.site-header {
+			transition:
+				background-color 0.5s var(--ease),
+				border-color 0.5s var(--ease),
+				-webkit-backdrop-filter 0s 0.4s,
+				backdrop-filter 0s 0.4s;
+		}
+
+		.site-header[data-open] {
+			background: var(--bg);
+			border-bottom-color: var(--line);
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+			transition:
+				background-color 0.5s var(--ease),
+				border-color 0.5s var(--ease);
+		}
+
+		.site-header[data-open] .nav {
+			opacity: 1;
+			visibility: visible;
+			transform: none;
+		}
+
+		.site-header[data-open] :global(.menu-btn__open) {
+			display: none;
+		}
+
+		.site-header[data-open] :global(.menu-btn__close) {
+			display: block;
+		}
+	}
+</style>
+
+<script>
+	const header = document.querySelector<HTMLElement>('[data-header]');
+	const menu = document.querySelector<HTMLButtonElement>('[data-menu]');
+	const menuLabel = document.querySelector<HTMLElement>('[data-menu-label]');
+
+	// Solid background once the hero has scrolled a little.
+	const onScroll = () => header?.toggleAttribute('data-scrolled', window.scrollY > 24);
+	onScroll();
+	window.addEventListener('scroll', onScroll, { passive: true });
+
+	// Mobile menu.
+	const setMenu = (open: boolean) => {
+		header?.toggleAttribute('data-open', open);
+		menu?.setAttribute('aria-expanded', String(open));
+		if (menuLabel) menuLabel.textContent = open ? 'Close' : 'Menu';
+		document.documentElement.style.overflow = open ? 'hidden' : '';
+	};
+	menu?.addEventListener('click', () => setMenu(!header?.hasAttribute('data-open')));
+	header?.querySelectorAll('.nav a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+	window.addEventListener('keydown', (e) => {
+		if (e.key === 'Escape' && header?.hasAttribute('data-open')) {
+			setMenu(false);
+			menu?.focus();
+		}
+	});
+	window.matchMedia('(min-width: 761px)').addEventListener('change', (e) => e.matches && setMenu(false));
+
+	// Scroll-spy: mark the section that crosses the middle of the viewport.
+	const links = new Map<string, HTMLAnchorElement>();
+	document.querySelectorAll<HTMLAnchorElement>('[data-spy]').forEach((a) => links.set(a.dataset.spy ?? '', a));
+	const spy = new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				if (!entry.isIntersecting) continue;
+				links.forEach((a) => a.removeAttribute('aria-current'));
+				links.get(entry.target.id)?.setAttribute('aria-current', 'location');
+			}
+		},
+		{ rootMargin: '-48% 0px -48% 0px' },
+	);
+	document.querySelectorAll('main > section[id]').forEach((s) => spy.observe(s));
+</script>

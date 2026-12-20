@@ -1,0 +1,343 @@
+---
+import AgentMesh from '../components/figures/AgentMesh.astro';
+import ResearchTime from '../components/figures/ResearchTime.astro';
+import VerificationError from '../components/figures/VerificationError.astro';
+import Icon from '../components/Icon.astro';
+import SectionHead from '../components/SectionHead.astro';
+
+/*
+ * Copy for each project. Points may contain <span class="num"> for figures that matter;
+ * the headline figures appear in Brass inside each project's plate instead.
+ */
+type Project = {
+	id: string;
+	index: string;
+	title: string;
+	subtitle: string;
+	role: string;
+	summary: string;
+	points: string[];
+	tags: string[];
+	link?: { href: string; label: string };
+	figure: 'solaa' | 'trybe' | 'kite';
+};
+
+const projects: Project[] = [
+	{
+		id: 'solaa',
+		index: '02.1',
+		title: 'Solaa AI',
+		subtitle: 'Multi-Agent Research Platform',
+		role: 'Founding AI Engineer',
+		summary:
+			'I built the core harness for a hierarchical multi-agent platform that turns research requests into structured, cited, formatted literature reviews.',
+		points: [
+			'<span class="num">2.8×</span> faster median research time through architectural and execution optimizations',
+			'<span class="num">~$0.35</span> per full literature review through model allocation',
+			'Deterministic citation auditing and hallucination guardrails',
+			'Retrieval across <span class="num">14</span> academic sources',
+			'Human approval checkpoints, execution limits, and resumable workflows',
+			'Four deployable graphs and a 20-node workflow',
+		],
+		tags: ['Multi-Agent Systems', 'Research Automation', 'Reliability Engineering'],
+		link: { href: 'https://solaa.app', label: 'solaa.app' },
+		figure: 'solaa',
+	},
+	{
+		id: 'trybe',
+		index: '02.2',
+		title: 'Trybe',
+		subtitle: 'AI-Native Social Platform',
+		role: 'Engineering Lead',
+		summary: 'Coordinated agents handle intake, matching, and introductions.',
+		points: [
+			'Multi-agent architecture on LangGraph and A2A, with authenticated agent cards',
+			'Production infrastructure on AWS EKS, with provisioning, deployment automation, and observability',
+			'Real-time layer built on Redis messaging, WebSockets, and push notifications',
+		],
+		tags: ['Agentic AI', 'Distributed Systems', 'Production Infrastructure'],
+		figure: 'trybe',
+	},
+	{
+		id: 'kite',
+		index: '02.3',
+		title: 'Kite Financial',
+		subtitle: 'Identity Verification & ML',
+		role: 'Data & ML Engineer',
+		summary: 'Data and machine learning systems for a fintech platform serving users across Africa.',
+		points: [
+			'Redesigned facial verification on a DeepFace pipeline, cutting verification error by <span class="num">~33%</span>',
+			'OCR-based identity document validation',
+			'Prototyped an AI customer-support assistant',
+		],
+		tags: ['Applied ML', 'Computer Vision', 'Data Engineering'],
+		figure: 'kite',
+	},
+];
+
+const more = [
+	{
+		title: 'Autolytica',
+		body: 'AML intelligence: transaction screening, risk scoring, and natural-language-to-SQL.',
+		href: 'https://github.com/WillNovus/Autolytica',
+	},
+	{
+		title: 'Eagle-Finder',
+		body: 'Facial recognition microservice built on InsightFace, FAISS, FastAPI, and MongoDB.',
+	},
+	{
+		title: 'Taxi Demand Forecasting',
+		body: 'End-to-end forecasting across 265 NYC zones, with <span class="num">31%</span> lower error than the best simple baseline.',
+		href: 'https://github.com/WillNovus/Taxi_Pred_Service',
+	},
+];
+---
+
+<section class="section work" id="work" aria-labelledby="work-title">
+	<div class="container">
+		<SectionHead index="02" label="Selected work" id="work-title">
+			<Fragment slot="title">Built and <em>shipped.</em></Fragment>
+		</SectionHead>
+
+		{
+			projects.map((p) => (
+				<article class="project grid" aria-labelledby={`p-${p.id}`}>
+					<div class="project__text">
+						<p class="project__meta" data-reveal>
+							<span class="mono project__index">{p.index}</span>
+							<span class="label">{p.role}</span>
+						</p>
+						<h3 class="project__title" id={`p-${p.id}`} data-reveal style="--d: 1">
+							{p.title}
+						</h3>
+						<p class="project__subtitle" data-reveal style="--d: 1">
+							{p.subtitle}
+						</p>
+						<p class="project__summary" data-reveal style="--d: 2">
+							{p.summary}
+						</p>
+						<ul class="project__points" data-reveal style="--d: 3">
+							{p.points.map((point) => (
+								<li set:html={point} />
+							))}
+						</ul>
+						<ul class="tags project__tags" aria-label="Areas" data-reveal style="--d: 4">
+							{p.tags.map((t) => (
+								<li>{t}</li>
+							))}
+						</ul>
+						{p.link && (
+							<a class="meta-link project__link" href={p.link.href} target="_blank" rel="noopener" data-reveal style="--d: 4">
+								{p.link.label}
+								<Icon name="arrow-up-right" size={13} />
+								<span class="sr-only">(opens in a new tab)</span>
+							</a>
+						)}
+					</div>
+					<div class="project__figure" data-reveal style="--d: 2">
+						{p.figure === 'solaa' && <ResearchTime />}
+						{p.figure === 'trybe' && <AgentMesh />}
+						{p.figure === 'kite' && <VerificationError />}
+					</div>
+				</article>
+			))
+		}
+
+		<div class="more" aria-labelledby="more-title">
+			<div class="more__head" data-draw>
+				<h3 class="label more__title" id="more-title">More projects</h3>
+				<span class="more__line draw-x" aria-hidden="true"></span>
+			</div>
+			<ul class="more__list">
+				{
+					more.map((m, i) => (
+						<li class="more__item grid" data-reveal style={`--d: ${i}`}>
+							<h4 class="more__name">{m.title}</h4>
+							<p class="more__body" set:html={m.body} />
+							<span class="more__link">
+								{m.href && (
+									<a class="meta-link" href={m.href} target="_blank" rel="noopener">
+										Source <Icon name="arrow-up-right" size={13} />
+										<span class="sr-only">for {m.title} (opens in a new tab)</span>
+									</a>
+								)}
+							</span>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</div>
+</section>
+
+<style>
+	.project {
+		row-gap: 2.75rem;
+		padding-block: clamp(2.75rem, 5vw, 4.5rem);
+		border-top: 1px solid var(--line);
+	}
+
+	.project:first-of-type {
+		padding-top: 0;
+		border-top: 0;
+	}
+
+	.project__text {
+		grid-column: 1 / span 5;
+	}
+
+	.project__figure {
+		grid-column: 7 / span 6;
+		align-self: start;
+	}
+
+	.project__meta {
+		display: flex;
+		align-items: baseline;
+		gap: 1rem;
+	}
+
+	.project__index {
+		font-size: 0.8125rem;
+		font-weight: 500;
+		color: var(--fg);
+	}
+
+	.project__title {
+		margin-top: 1.1rem;
+		font-size: var(--t-h3);
+		line-height: 1;
+	}
+
+	.project__subtitle {
+		margin-top: 0.4rem;
+		font-family: var(--font-serif);
+		font-style: italic;
+		font-size: clamp(1.2rem, 1.05rem + 0.45vw, 1.45rem);
+		line-height: 1.2;
+		color: var(--fg-2);
+	}
+
+	.project__summary {
+		margin-top: 1.5rem;
+		max-width: 52ch;
+	}
+
+	.project__points {
+		margin-top: 1.6rem;
+		border-top: 1px solid var(--line);
+	}
+
+	.project__points li {
+		position: relative;
+		padding: 0.72rem 0 0.72rem 1.6rem;
+		border-bottom: 1px solid var(--line);
+		font-size: 0.95rem;
+		line-height: 1.5;
+	}
+
+	.project__points li::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 1.45rem;
+		width: 0.65rem;
+		height: 1px;
+		background: var(--line-3);
+	}
+
+	.project__tags {
+		margin-top: 1.6rem;
+	}
+
+	.project__link {
+		margin-top: 1.1rem;
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+	}
+
+	/* Restrained hover: the plate's corner marks lengthen and brighten. */
+	.project:hover :global(.plate) {
+		border-color: var(--line-2);
+		--c: rgb(217 213 202 / 0.6);
+		--l: 22px;
+	}
+
+	@media (max-width: 1024px) {
+		.project__text,
+		.project__figure {
+			grid-column: 1 / -1;
+		}
+
+		.project__figure {
+			max-width: 44rem;
+		}
+	}
+
+	/* More projects: a ruled index. */
+	.more {
+		margin-top: clamp(3rem, 6vw, 5rem);
+	}
+
+	.more__head {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin-bottom: 0.5rem;
+	}
+
+	.more__title {
+		font-family: var(--font-mono);
+		font-size: var(--t-label);
+		font-weight: 450;
+		line-height: 1.4;
+		color: var(--meta);
+	}
+
+	.more__line {
+		flex: 1;
+		height: 1px;
+		background: var(--line-2);
+	}
+
+	.more__item {
+		align-items: baseline;
+		row-gap: 0.5rem;
+		padding-block: 1.6rem;
+		border-bottom: 1px solid var(--line);
+		transition: background-color 0.5s var(--ease);
+	}
+
+	.more__name {
+		grid-column: 1 / span 4;
+		font-size: clamp(1.45rem, 1.25rem + 0.6vw, 1.85rem);
+		line-height: 1.1;
+		transition: transform 0.6s var(--ease);
+	}
+
+	.more__item:hover .more__name {
+		transform: translateX(0.4rem);
+	}
+
+	.more__body {
+		grid-column: 5 / span 6;
+		font-size: 0.95rem;
+		line-height: 1.55;
+	}
+
+	.more__link {
+		grid-column: 11 / span 2;
+		justify-self: end;
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+	}
+
+	@media (max-width: 900px) {
+		.more__name,
+		.more__body,
+		.more__link {
+			grid-column: 1 / -1;
+			justify-self: start;
+		}
+	}
+</style>

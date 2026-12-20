@@ -1,0 +1,168 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Glyph from './Glyph.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+	items: CollectionEntry<'work'>[];
+}
+const { items } = Astro.props;
+const kindLabel = { client: 'Client work', product: 'My product', lab: 'Independent build' } as const;
+---
+
+<ol role="list" class="work-list">
+	{
+		items.map((p, i) => (
+			<li class="work-item" data-reveal>
+				<a href={`/work/${p.id}`} class="work-item__link spot">
+					<span class="work-item__index label">{String(i + 1).padStart(2, '0')}</span>
+					<div class="work-item__main">
+						<div class="work-item__meta label">
+							<span>{p.data.org}</span>
+							{p.data.period && (
+								<>
+									<span aria-hidden="true">·</span>
+									<span>{p.data.period}</span>
+								</>
+							)}
+							<span class="chip">{kindLabel[p.data.kind]}</span>
+							{p.data.draft && <span class="draft-badge">Draft</span>}
+						</div>
+						<h3 class="work-item__title">{p.data.title}</h3>
+						<p class="work-item__summary">{p.data.summary}</p>
+						<ul role="list" class="chips">
+							{p.data.stack.slice(0, 6).map((s) => (
+								<li class="chip">{s}</li>
+							))}
+						</ul>
+					</div>
+					<div class="work-item__art">
+						<Glyph seed={p.id} variant={p.data.order} />
+						<span class="work-item__arrow">
+							<Icon name="arrow-up-right" size={22} />
+						</span>
+					</div>
+				</a>
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	.work-list {
+		border-top: 1px solid var(--line);
+	}
+
+	.work-item {
+		border-bottom: 1px solid var(--line);
+	}
+
+	.work-item__link {
+		display: grid;
+		grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 0.8fr);
+		gap: 2rem;
+		padding-block: clamp(2rem, 4vw, 3rem);
+		align-items: center;
+	}
+
+	.work-item__index {
+		align-self: start;
+		padding-top: 0.4rem;
+	}
+
+	.work-item__main {
+		display: grid;
+		gap: 1rem;
+	}
+
+	.work-item__meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		align-items: center;
+	}
+
+	.work-item__title {
+		font-size: var(--step-3);
+		letter-spacing: -0.05em;
+		transition: transform 0.5s var(--ease);
+	}
+
+	.work-item__link:hover .work-item__title {
+		transform: translateX(0.4rem);
+	}
+
+	.work-item__summary {
+		color: var(--fg-2);
+		max-width: 58ch;
+	}
+
+	.work-item__art {
+		position: relative;
+		aspect-ratio: 400 / 260;
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		overflow: hidden;
+		padding: 0;
+		transition:
+			background-color 0.5s var(--ease),
+			border-color 0.5s var(--ease);
+	}
+
+	.work-item__art :global(.glyph) {
+		opacity: 0.85;
+		transform: scale(1.02);
+		transition:
+			transform 1.2s var(--ease),
+			color 0.5s var(--ease),
+			opacity 0.5s;
+	}
+
+	.work-item__link:hover .work-item__art {
+		background: var(--fg);
+		border-color: var(--fg);
+	}
+
+	.work-item__link:hover .work-item__art :global(.glyph) {
+		color: var(--bg);
+		opacity: 1;
+		transform: scale(1.1);
+	}
+
+	.work-item__arrow {
+		position: absolute;
+		right: 1rem;
+		top: 1rem;
+		width: 44px;
+		height: 44px;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		background: var(--bg);
+		color: var(--fg);
+		border: 1px solid var(--line-strong);
+		transform: scale(0.8);
+		opacity: 0;
+		transition:
+			transform 0.45s var(--ease),
+			opacity 0.45s var(--ease);
+	}
+
+	.work-item__link:hover .work-item__arrow {
+		transform: none;
+		opacity: 1;
+	}
+
+	@media (max-width: 900px) {
+		.work-item__link {
+			grid-template-columns: 1fr;
+			gap: 1.25rem;
+		}
+		.work-item__index {
+			display: none;
+		}
+		.work-item__art {
+			order: -1;
+		}
+	}
+</style>

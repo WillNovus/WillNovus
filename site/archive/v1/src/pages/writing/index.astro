@@ -1,0 +1,51 @@
+---
+import Empty from '../../components/Empty.astro';
+import Icon from '../../components/Icon.astro';
+import PostList from '../../components/PostList.astro';
+import Base from '../../layouts/Base.astro';
+import { posts } from '../../lib/content';
+
+const all = await posts();
+---
+
+<Base title="Writing" description="Essays and engineering notes on agents, retrieval, memory and shipping AI to production.">
+	<section class="page-head container">
+		<p class="label" data-reveal>Writing</p>
+		<h1 class="display" data-reveal style="--d:1">Notes from <br />the <span class="serif">build.</span></h1>
+		<div class="page-head__row" data-reveal style="--d:2">
+			<p class="lede">Engineering write-ups, post-mortems and opinions on where applied AI is heading.</p>
+			<a class="btn" href="/rss.xml"><Icon name="rss" /> RSS</a>
+		</div>
+	</section>
+
+	<section class="container block">
+		{
+			all.length > 0 ? (
+				<PostList posts={all} />
+			) : (
+				<Empty title="First essays are in the works." hint="Subscribe via RSS to get them as they land." />
+			)
+		}
+	</section>
+</Base>
+
+<style>
+	.page-head {
+		display: grid;
+		gap: 1.75rem;
+		padding-top: clamp(3rem, 8vw, 6rem);
+		padding-bottom: clamp(3rem, 6vw, 5rem);
+	}
+
+	.page-head__row {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: end;
+		gap: 1.5rem;
+	}
+
+	.block {
+		padding-bottom: clamp(5rem, 10vw, 8rem);
+	}
+</style>

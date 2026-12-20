@@ -1,0 +1,212 @@
+---
+/**
+ * Illustrative streaming trace, modelled on the hierarchical research graph
+ * built at Solaa AI. Purely presentational: no network calls.
+ */
+const lines = [
+	{ t: '00.000', who: 'client', msg: 'POST /v1/research · stream=sse' },
+	{ t: '00.041', who: 'router', msg: 'structured output → deep_research · conf 0.91' },
+	{ t: '00.118', who: 'memory', msg: 'mem0 → 4 user facts injected (qdrant)' },
+	{ t: '00.460', who: 'supervisor', msg: 'plan: 5 sections · dispatch researcher ×3' },
+	{ t: '02.913', who: 'researcher', msg: 'web.search ×12 · 31 sources ranked' },
+	{ t: '03.204', who: 'hitl', msg: 'brief ready · awaiting approval' },
+	{ t: '09.877', who: 'hitl', msg: '✓ approved · "focus on post-2020 studies"' },
+	{ t: '10.002', who: 'writer', msg: 'drafting §1–§5', tokens: true },
+	{ t: '41.530', who: 'editor', msg: 'structure + style pass' },
+	{ t: '44.106', who: 'citation', msg: 'audit 38 refs · 2 unverifiable → replaced' },
+	{ t: '45.220', who: 'export', msg: 'report.docx ✓ run complete', done: true },
+];
+---
+
+<figure class="trace" aria-label="Illustrative streaming trace of a multi-agent research run">
+	<div class="trace__bar">
+		<span class="trace__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+		<span class="mono">run_7f3a · research-graph</span>
+		<span class="trace__live mono"><span class="pulse"></span>live</span>
+	</div>
+	<ol class="trace__log mono" role="list" data-trace>
+		{
+			lines.map((l) => (
+				<li class:list={['trace__line', { 'is-done': l.done }]}>
+					<span class="trace__t">{l.t}</span>
+					<span class="trace__who">{l.who}</span>
+					<span class="trace__msg">
+						{l.msg}
+						{l.tokens && (
+							<>
+								{' '}
+								· <span data-tokens>2,481</span> tok
+							</>
+						)}
+					</span>
+				</li>
+			))
+		}
+	</ol>
+	<figcaption class="trace__cap label">Illustrative trace · modelled on the Solaa AI research graph</figcaption>
+</figure>
+
+<style>
+	.trace {
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		background: color-mix(in oklab, var(--bg) 86%, transparent);
+		backdrop-filter: blur(8px);
+		overflow: hidden;
+		box-shadow:
+			0 0 0 1px color-mix(in oklab, var(--fg) 3%, transparent) inset,
+			0 40px 120px -40px color-mix(in oklab, var(--fg) 22%, transparent);
+	}
+
+	.trace__bar {
+		display: flex;
+		align-items: center;
+		gap: 0.9rem;
+		padding: 0.8rem 1rem;
+		border-bottom: 1px solid var(--line);
+		font-size: 0.75rem;
+		color: var(--fg-2);
+	}
+
+	.trace__dots {
+		display: flex;
+		gap: 6px;
+	}
+
+	.trace__dots i {
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		border: 1px solid var(--fg-3);
+	}
+
+	.trace__dots i:first-child {
+		background: var(--fg);
+		border-color: var(--fg);
+	}
+
+	.trace__live {
+		margin-left: auto;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		font-size: 0.66rem;
+	}
+
+	.trace__log {
+		padding: 1rem 1rem 1.1rem;
+		font-size: 0.76rem;
+		line-height: 1.95;
+		min-height: calc(11 * 1.95em + 2.1rem);
+	}
+
+	.trace__line {
+		display: grid;
+		grid-template-columns: 4.2em 7.8em 1fr;
+		gap: 0.6em;
+		white-space: nowrap;
+		transition:
+			opacity 0.35s var(--ease),
+			transform 0.35s var(--ease);
+	}
+
+	.trace__t {
+		color: var(--fg-3);
+	}
+
+	.trace__who {
+		color: var(--fg);
+	}
+
+	.trace__who::before {
+		content: '▸ ';
+		color: var(--fg-3);
+	}
+
+	.trace__msg {
+		color: var(--fg-2);
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.trace__line.is-done .trace__msg {
+		color: var(--fg);
+	}
+
+	:global(.js) .trace__line.is-hidden {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+
+	.trace__line.is-current .trace__msg::after {
+		content: '';
+		display: inline-block;
+		width: 0.55em;
+		height: 1.05em;
+		margin-left: 0.3em;
+		vertical-align: -0.18em;
+		background: var(--fg);
+		animation: blink 1s steps(1) infinite;
+	}
+
+	@keyframes blink {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	.trace__cap {
+		padding: 0.7rem 1rem;
+		border-top: 1px solid var(--line);
+		font-size: 0.62rem;
+	}
+
+	@media (max-width: 520px) {
+		.trace__log {
+			font-size: 0.68rem;
+		}
+		.trace__line {
+			grid-template-columns: 7.4em 1fr;
+		}
+		.trace__t {
+			display: none;
+		}
+	}
+</style>
+
+<script>
+	const log = document.querySelector<HTMLElement>('[data-trace]');
+	const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (log && !reduce) {
+		const lines = [...log.children] as HTMLElement[];
+		const tokens = log.querySelector<HTMLElement>('[data-tokens]');
+		const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+		let visible = true;
+		new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(log);
+
+		const run = async () => {
+			for (;;) {
+				lines.forEach((l) => l.classList.add('is-hidden'));
+				for (const line of lines) {
+					while (!visible) await sleep(300);
+					lines.forEach((l) => l.classList.remove('is-current'));
+					line.classList.remove('is-hidden');
+					line.classList.add('is-current');
+					if (tokens && line.contains(tokens)) {
+						for (let n = 0; n <= 2481; n += 97) {
+							tokens.textContent = n.toLocaleString('en-US');
+							await sleep(28);
+						}
+						tokens.textContent = '2,481';
+					}
+					await sleep(520 + Math.random() * 380);
+				}
+				await sleep(4200);
+			}
+		};
+		run();
+	}
+</script>

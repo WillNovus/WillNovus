@@ -1,0 +1,165 @@
+---
+import { mailto, SITE, socials } from '../site.config';
+import Icon from './Icon.astro';
+import Sky from './Sky.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+	<Sky variant="footer" class="footer__sky" />
+
+	<div class="container footer__inner">
+		<p class="footer__motto" lang="la" data-reveal data-sky-clear>
+			Per Scientiam Terram Perficiamus;<br />
+			<em>Ad Astra Tendamus.</em>
+		</p>
+		<p class="footer__translation" data-reveal data-sky-clear style="--d: 2">
+			Through science, let us perfect the Earth; toward the stars, let us aspire.
+		</p>
+		<p class="footer__sign label" data-reveal data-sky-clear style="--d: 3">Grounded in science. Driven by curiosity.</p>
+	</div>
+
+	<!-- Terra below, astra above: the limb of a planet, seen from orbit. -->
+	<div class="footer__limb" aria-hidden="true">
+		<svg viewBox="0 0 1000 100" preserveAspectRatio="none">
+			<path class="footer__limb-fill" d="M0 100 Q500 0 1000 100 Z"></path>
+			<path class="footer__limb-edge" d="M0 100 Q500 0 1000 100"></path>
+		</svg>
+	</div>
+
+	<div class="footer__ground">
+		<div class="container footer__bar">
+			<p class="footer__copy">© {year} {SITE.name}</p>
+			<ul class="footer__links">
+				{
+					socials.map((s) => (
+						<li>
+							<a class="meta-link" href={s.href} target="_blank" rel="noopener me">
+								{s.label}
+							</a>
+						</li>
+					))
+				}
+				<li><a class="meta-link" href={mailto()}>Email</a></li>
+				<li>
+					<a class="meta-link" href={SITE.links.whatsapp} target="_blank" rel="noopener">WhatsApp</a>
+				</li>
+			</ul>
+			<a class="meta-link footer__top" href="#top">Back to top <Icon name="arrow-up" size={13} /></a>
+		</div>
+	</div>
+</footer>
+
+<style>
+	.footer {
+		position: relative;
+		overflow: hidden;
+		isolation: isolate;
+		padding-top: clamp(7rem, 14vw, 12rem);
+		border-top: 1px solid var(--line);
+	}
+
+	.footer :global(.footer__sky) {
+		z-index: -2;
+	}
+
+	.footer__inner {
+		display: grid;
+		justify-items: center;
+		text-align: center;
+		gap: 1.6rem;
+		padding-bottom: clamp(6rem, 12vw, 10rem);
+	}
+
+	.footer__motto {
+		font-family: var(--font-serif);
+		font-size: clamp(2.2rem, 1.2rem + 4vw, 5.2rem);
+		line-height: 1.02;
+		letter-spacing: -0.012em;
+		color: var(--accent);
+		text-wrap: balance;
+	}
+
+	.footer__motto em {
+		font-style: italic;
+	}
+
+	.footer__translation {
+		max-width: 40ch;
+		color: var(--fg-2);
+		font-size: var(--t-small);
+	}
+
+	.footer__sign {
+		margin-top: 0.75rem;
+	}
+
+	/*
+	 * The limb: a shallow arc of fixed height, so it never cuts through the links below it.
+	 * The slate band above it is the atmosphere, one of the page's two soft gradients.
+	 */
+	.footer__limb {
+		position: relative;
+		height: clamp(48px, 6.5vw, 104px);
+	}
+
+	.footer__limb::before {
+		content: '';
+		position: absolute;
+		inset: auto 0 0;
+		height: 320%;
+		background: radial-gradient(58% 100% at 50% 100%, rgb(130 149 168 / 0.13), transparent 72%);
+		pointer-events: none;
+	}
+
+	.footer__limb svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		max-width: none;
+		overflow: visible;
+	}
+
+	.footer__limb-fill {
+		fill: #0d0f13;
+	}
+
+	.footer__limb-edge {
+		fill: none;
+		stroke: rgb(217 213 202 / 0.36);
+		stroke-width: 1;
+		vector-effect: non-scaling-stroke;
+	}
+
+	.footer__ground {
+		position: relative;
+		margin-top: -1px;
+		padding-block: 1.4rem 1.9rem;
+		background: #0d0f13;
+	}
+
+	.footer__bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem 2rem;
+		font-size: 0.8125rem;
+		color: var(--fg-2);
+	}
+
+	.footer__links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.6rem;
+	}
+
+	@media (max-width: 760px) {
+		.footer__bar {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+	}
+</style>

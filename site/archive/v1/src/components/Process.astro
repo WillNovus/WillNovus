@@ -1,0 +1,102 @@
+---
+import SectionHead from './SectionHead.astro';
+
+const steps = [
+	{
+		name: 'Discover',
+		body: 'We map the problem, the data and what “good” looks like. You leave with a written architecture and a sharp scope.',
+	},
+	{
+		name: 'Prototype',
+		body: 'A thin, end-to-end slice running on your real data, so the hard trade-offs show up early and cheaply.',
+	},
+	{
+		name: 'Harden',
+		body: 'Evaluation, guardrails, observability and failure handling. The unglamorous work that makes AI trustworthy.',
+	},
+	{
+		name: 'Ship & operate',
+		body: 'Deployed, monitored and documented. I hand over cleanly, or stay on to iterate with your team.',
+	},
+];
+---
+
+<section class="section" id="process" aria-labelledby="process-title">
+	<div class="container">
+		<SectionHead index="04" label="Process" id="process-title">
+			<Fragment slot="title">Demos are easy. <span class="serif">Systems</span> are the job.</Fragment>
+			<p slot="aside">A simple loop I run on every engagement, sized to your stage and risk.</p>
+		</SectionHead>
+
+		<ol role="list" class="steps">
+			{
+				steps.map((s, i) => (
+					<li class="step" data-reveal style={`--d:${i}`}>
+						<span class="step__num">{String(i + 1).padStart(2, '0')}</span>
+						<h3 class="step__name">{s.name}</h3>
+						<p class="muted">{s.body}</p>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</section>
+
+<style>
+	.steps {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: var(--gutter);
+		counter-reset: step;
+	}
+
+	@media (max-width: 960px) {
+		.steps {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 560px) {
+		.steps {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.step {
+		position: relative;
+		display: grid;
+		gap: 0.9rem;
+		align-content: start;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--line);
+	}
+
+	.step::before {
+		content: '';
+		position: absolute;
+		top: -1px;
+		left: 0;
+		height: 1px;
+		width: 0;
+		background: var(--fg);
+		transition: width 1.2s var(--ease);
+		transition-delay: calc(var(--d, 0) * 180ms + 300ms);
+	}
+
+	:global(.js) .step.is-in::before {
+		width: 100%;
+	}
+
+	.step__num {
+		font-family: var(--font-serif);
+		font-style: italic;
+		font-size: var(--step-4);
+		line-height: 0.9;
+		letter-spacing: -0.04em;
+	}
+
+	.step__name {
+		font-size: var(--step-1);
+		letter-spacing: -0.03em;
+	}
+</style>

@@ -1,0 +1,152 @@
+---
+/**
+ * An observatory reticle: a fixed instrument the sky drifts behind. Degree ticks every 5°,
+ * a dashed inner ring, crosshairs that run out to the edges of the plate, and one Brass point
+ * at the centre: the target.
+ */
+interface Props {
+	class?: string;
+}
+
+const { class: className } = Astro.props;
+
+const R = 430;
+const rad = (deg: number) => ((deg - 90) * Math.PI) / 180; // 0° at the top, clockwise
+
+const ticks = Array.from({ length: 72 }, (_, i) => {
+	const deg = i * 5;
+	const len = deg % 30 === 0 ? 26 : deg % 10 === 0 ? 14 : 7;
+	const a = rad(deg);
+	return {
+		x1: R * Math.cos(a),
+		y1: R * Math.sin(a),
+		x2: (R - len) * Math.cos(a),
+		y2: (R - len) * Math.sin(a),
+		major: deg % 30 === 0,
+		i: (i * 0.16).toFixed(2),
+	};
+});
+
+// Graduations along the crosshairs, inside the ring.
+const rulerSteps = [2, 3, 4, 5, 6, 7, 8, 9].map((k) => k * (R / 10));
+
+// Crosshair arms start just outside the centre ring. Three run well past the plate edge; the top
+// one stops short of the header.
+const arms = [
+	{ x1: 70, y1: 0, x2: 4000, y2: 0 },
+	{ x1: -70, y1: 0, x2: -4000, y2: 0 },
+	{ x1: 0, y1: 70, x2: 0, y2: 4000 },
+	{ x1: 0, y1: -70, x2: 0, y2: -R - 60 },
+];
+
+const f = (n: number) => n.toFixed(2);
+---
+
+<svg class:list={['reticle fig', className]} viewBox="-500 -500 1000 1000" aria-hidden="true" data-draw>
+	<g class="reticle__arms">
+		{
+			arms.map((l, i) => (
+				<line
+					class="draw"
+					pathLength="1"
+					x1={l.x1}
+					y1={l.y1}
+					x2={l.x2}
+					y2={l.y2}
+					style={`--i:${i}; --base: 600ms`}
+				/>
+			))
+		}
+	</g>
+
+	<g class="reticle__ruler draw-fade" style="--base: 1300ms">
+		{
+			rulerSteps.map((d) => (
+				<>
+					<line x1={d} y1="-5" x2={d} y2="5" />
+					<line x1={-d} y1="-5" x2={-d} y2="5" />
+					<line x1="-5" y1={d} x2="5" y2={d} />
+					<line x1="-5" y1={-d} x2="5" y2={-d} />
+				</>
+			))
+		}
+	</g>
+
+	<circle class="reticle__ring draw" pathLength="1" r={R} style="--base: 150ms"></circle>
+	<circle class="reticle__inner draw-fade" r="268" style="--base: 1100ms"></circle>
+
+	<g class="reticle__ticks">
+		{
+			ticks.map((t) => (
+				<line
+					class:list={['draw-fade', { 'is-major': t.major }]}
+					x1={f(t.x1)}
+					y1={f(t.y1)}
+					x2={f(t.x2)}
+					y2={f(t.y2)}
+					style={`--i:${t.i}; --base: 700ms`}
+				/>
+			))
+		}
+	</g>
+
+	<!-- Bearings sit in the angle beside each crosshair, clear of the line. -->
+	<g class="reticle__labels draw-fade" style="--base: 1700ms">
+		<text x="12" y="-444" text-anchor="start">000°</text>
+		<text x="444" y="-12" text-anchor="start">090°</text>
+		<text x="12" y="458" text-anchor="start">180°</text>
+		<text x="-444" y="-12" text-anchor="end">270°</text>
+	</g>
+
+	<g class="reticle__centre draw-fade" style="--base: 1900ms">
+		<circle r="16"></circle>
+		<circle class="reticle__target" r="4.6"></circle>
+	</g>
+</svg>
+
+<style>
+	.reticle {
+		pointer-events: none;
+	}
+
+	.reticle__arms line {
+		stroke: rgb(217 213 202 / 0.11);
+	}
+
+	.reticle__ruler line {
+		stroke: rgb(217 213 202 / 0.22);
+	}
+
+	.reticle__ring {
+		--dur: 2.6s;
+		stroke: rgb(217 213 202 / 0.34);
+	}
+
+	.reticle__inner {
+		stroke: rgb(217 213 202 / 0.16);
+		stroke-dasharray: 2 9;
+	}
+
+	.reticle__ticks line {
+		stroke: rgb(217 213 202 / 0.26);
+	}
+
+	.reticle__ticks line.is-major {
+		stroke: rgb(217 213 202 / 0.5);
+	}
+
+	.reticle__labels text {
+		font-size: 13px;
+		fill: var(--meta);
+		letter-spacing: 0.12em;
+	}
+
+	.reticle__centre circle {
+		stroke: rgb(217 213 202 / 0.45);
+	}
+
+	.reticle__centre .reticle__target {
+		stroke: none;
+		fill: var(--brass);
+	}
+</style>

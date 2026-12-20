@@ -1,0 +1,237 @@
+---
+/** Fig. 3: Trybe. Three services over A2A, on a real-time layer and a production platform. */
+import Plate from '../Plate.astro';
+
+const nodes = [
+	{ kind: 'Agent', name: 'Intake' },
+	{ kind: 'Service', name: 'Matching' },
+	{ kind: 'Agent', name: 'Introductions' },
+];
+---
+
+<Plate n="3" title="Trybe · agents and infrastructure" class="mesh">
+	<div
+		class="mesh__diagram"
+		role="img"
+		aria-label="Diagram. An intake agent, a matching service and an introductions agent coordinate over the A2A protocol, each exposing an authenticated agent card. They sit on a real-time layer of Redis fan-out, WebSockets and push notifications, on AWS EKS provisioned with Terraform."
+	>
+		<div class="mesh__agents">
+			{
+				nodes.map((n, i) => (
+					<>
+						{i > 0 && (
+							<div class="mesh__link" aria-hidden="true">
+								<span class="label mesh__proto draw-fade" style={`--i:${i * 2}; --base: 500ms`}>A2A</span>
+								<span class="mesh__wire draw-x" style={`--i:${i * 2}; --base: 300ms`} />
+							</div>
+						)}
+						<div class="mesh__node draw-fade" style={`--i:${i * 2}`}>
+							<span class="label">{n.kind}</span>
+							<span class="mesh__name">{n.name}</span>
+							<span class="mesh__card">
+								<svg width="10" height="11" viewBox="0 0 10 11" aria-hidden="true">
+									<path d="M2 5V3.5a3 3 0 0 1 6 0V5" fill="none" stroke="currentColor" />
+									<rect x="0.5" y="5" width="9" height="5.5" fill="currentColor" stroke="none" />
+								</svg>
+								Agent card
+							</span>
+							<span class="mesh__drop draw-y" style={`--i:${i}; --base: 900ms`} aria-hidden="true" />
+						</div>
+					</>
+				))
+			}
+		</div>
+
+		<div class="mesh__layer">
+			<span class="mesh__rule draw-x" style="--base: 1100ms" aria-hidden="true"></span>
+			<span class="label">Real-time</span>
+			<span class="mesh__stack">Redis fan-out · WebSockets · Web Push / APNs / FCM</span>
+		</div>
+		<div class="mesh__layer mesh__layer--base">
+			<span class="mesh__rule draw-x" style="--base: 1300ms" aria-hidden="true"></span>
+			<span class="label">Platform</span>
+			<span class="mesh__stack">AWS EKS · Terraform · HPA · Prometheus / Grafana</span>
+		</div>
+	</div>
+
+	<Fragment slot="caption">
+		Intake, matching and introductions run as separate services that coordinate over the A2A protocol, each exposing
+		an authenticated agent card. Messages fan out through Redis to per-device WebSockets, with push as the fallback.
+	</Fragment>
+</Plate>
+
+<style>
+	.mesh__diagram {
+		--drop: 2.4rem;
+	}
+
+	.mesh__agents {
+		display: grid;
+		/* Nodes never go narrower than their longest word; the links give way first. */
+		grid-template-columns:
+			minmax(min-content, 1fr) minmax(2rem, 0.5fr) minmax(min-content, 1fr) minmax(2rem, 0.5fr)
+			minmax(min-content, 1fr);
+		align-items: center;
+	}
+
+	.mesh__node {
+		position: relative;
+		display: grid;
+		gap: 0.35rem;
+		padding: 0.95rem 0.9rem 0.9rem;
+		border: 1px solid var(--line-3);
+		background: var(--bg);
+	}
+
+	.mesh__name {
+		font-family: var(--font-serif);
+		font-size: clamp(1.2rem, 1rem + 0.5vw, 1.5rem);
+		line-height: 1.05;
+		color: var(--fg);
+	}
+
+	.mesh__card {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin-top: 0.25rem;
+		font-family: var(--font-mono);
+		font-size: 0.65rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--fg-2);
+	}
+
+	.mesh__card svg {
+		color: var(--slate);
+	}
+
+	/* A2A link: a wire with arrowheads at both ends, protocol name above. */
+	.mesh__link {
+		position: relative;
+		display: grid;
+		justify-items: center;
+		gap: 0.35rem;
+		align-self: center;
+		padding-inline: 0.35rem;
+	}
+
+	.mesh__proto {
+		color: var(--fg);
+	}
+
+	.mesh__wire {
+		position: relative;
+		width: 100%;
+		height: 1px;
+		background: var(--line-3);
+	}
+
+	.mesh__wire::before,
+	.mesh__wire::after {
+		content: '';
+		position: absolute;
+		top: -3px;
+		width: 7px;
+		height: 7px;
+		border-top: 1px solid var(--line-3);
+	}
+
+	.mesh__wire::before {
+		left: 0;
+		border-left: 1px solid var(--line-3);
+		transform: rotate(-45deg);
+	}
+
+	.mesh__wire::after {
+		right: 0;
+		border-right: 1px solid var(--line-3);
+		transform: rotate(45deg);
+	}
+
+	.mesh__drop {
+		position: absolute;
+		top: 100%;
+		left: 50%;
+		width: 1px;
+		height: var(--drop);
+		background: var(--line-3);
+	}
+
+	.mesh__layer {
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.35rem 1.25rem;
+		padding-block: 0.95rem;
+	}
+
+	.mesh__agents + .mesh__layer {
+		margin-top: var(--drop);
+	}
+
+	.mesh__rule {
+		position: absolute;
+		inset: 0 0 auto;
+		height: 1px;
+		background: var(--line-3);
+	}
+
+	.mesh__layer--base .mesh__rule {
+		background: var(--line-2);
+	}
+
+	.mesh__layer--base {
+		border-bottom: 1px solid var(--line);
+	}
+
+	.mesh__layer .label {
+		min-width: 6.5rem;
+	}
+
+	.mesh__stack {
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		color: var(--fg);
+	}
+
+	@media (max-width: 640px) {
+		.mesh__agents {
+			grid-template-columns: 1fr;
+		}
+
+		.mesh__link {
+			justify-items: start;
+			height: 2.6rem;
+			padding: 0 0 0 1.5rem;
+		}
+
+		.mesh__wire {
+			position: absolute;
+			left: 1.25rem;
+			top: 0;
+			width: 1px;
+			height: 100%;
+			transform-origin: center top;
+		}
+
+		.mesh__wire::before,
+		.mesh__wire::after {
+			display: none;
+		}
+
+		.mesh__proto {
+			align-self: center;
+			padding-left: 0.75rem;
+		}
+
+		.mesh__drop {
+			display: none;
+		}
+
+		.mesh__agents + .mesh__layer {
+			margin-top: 1.5rem;
+		}
+	}
+</style>

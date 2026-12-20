@@ -1,0 +1,272 @@
+---
+import { bookingHref } from '../site.config';
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+
+// Each service points at the work that proves it.
+const services = [
+	{
+		title: 'Multi-agent systems',
+		body: 'Hierarchical LangGraph architectures with supervisors, specialised subgraphs, deterministic routing on structured outputs, confidence-gated clarification and human-in-the-loop checkpoints.',
+		tags: ['LangGraph', 'Routing', 'HITL', 'State design'],
+		proof: { label: 'Solaa AI', href: '/work/solaa-ai' },
+	},
+	{
+		title: 'Retrieval, memory & personalisation',
+		body: 'RAG pipelines and cross-session memory that remember users: extracting facts and preferences, indexing them in vector stores and injecting the right context at the right turn.',
+		tags: ['RAG', 'Mem0', 'Qdrant', 'Semantic cache'],
+		proof: { label: 'Solaa AI', href: '/work/solaa-ai' },
+	},
+	{
+		title: 'Recommendation & search',
+		body: 'Embedding-based recommenders with low-latency ANN search and graph-based clustering. Matching people, content or products on more than keywords.',
+		tags: ['Embeddings', 'ANN', 'Neo4j', 'FAISS'],
+		proof: { label: 'Trybe', href: '/work/trybe' },
+	},
+	{
+		title: 'Verification & reliability',
+		body: 'Agents that check their own work: citation auditing, self-correcting NL2SQL loops and guardrails that catch hallucinations before a user ever sees them.',
+		tags: ['Citation audit', 'Self-correction', 'Guardrails'],
+		proof: { label: 'Autolytica', href: '/work/autolytica' },
+	},
+	{
+		title: 'Production AI backends',
+		body: 'Async FastAPI services that stream tokens, tool calls and reasoning traces over SSE, with durable session state, containers and the monitoring to keep it honest.',
+		tags: ['FastAPI', 'SSE', 'PostgreSQL', 'Kubernetes'],
+		proof: { label: 'Solaa AI', href: '/work/solaa-ai' },
+	},
+	{
+		title: 'Applied ML & vision',
+		body: 'Face verification, OCR-based document checks, time-series and churn models, and the MLOps pipelines (MLflow, ZenML, TFDV) that take them from notebook to service.',
+		tags: ['InsightFace', 'OCR', 'Forecasting', 'MLOps'],
+		proof: { label: 'Eagle-Finder', href: '/work/eagle-finder' },
+	},
+];
+
+const models = [
+	{
+		name: 'Build',
+		tagline: 'From blank page to production.',
+		body: 'A scoped engagement to design, build and ship an AI system or feature, handed over with documentation, tests and runbooks.',
+		bestFor: 'New products, MVPs, a first AI feature',
+	},
+	{
+		name: 'Audit',
+		tagline: 'A second pair of eyes on what you have.',
+		body: 'An architecture and reliability review of an existing LLM or agent system, delivered as a written report with prioritised fixes.',
+		bestFor: 'Systems that hallucinate, stall or cost too much',
+	},
+	{
+		name: 'Embed',
+		tagline: 'A founding AI engineer, fractionally.',
+		body: 'Ongoing, hands-on work inside your team: owning the AI roadmap, shipping weekly and levelling up the engineers around me.',
+		bestFor: 'Early-stage teams without senior AI depth',
+	},
+];
+---
+
+<section class="section" id="services" aria-labelledby="services-title">
+	<div class="container">
+		<SectionHead index="01" label="Services" id="services-title">
+			<Fragment slot="title">What I <span class="serif">build</span> for teams.</Fragment>
+			<p slot="aside">
+				Six areas where I’ve shipped real systems. Every one links to the project that proves it.
+			</p>
+		</SectionHead>
+
+		<ul role="list" class="services">
+			{
+				services.map((s, i) => (
+					<li class="service spot" data-reveal style={`--d:${i % 3}`}>
+						<div class="service__top">
+							<span class="label">{String(i + 1).padStart(2, '0')}</span>
+							<a class="service__proof label" href={s.proof.href}>
+								Proof · {s.proof.label} <Icon name="arrow-up-right" size={12} />
+							</a>
+						</div>
+						<h3 class="service__title">{s.title}</h3>
+						<p class="service__body">{s.body}</p>
+						<ul role="list" class="chips">
+							{s.tags.map((t) => (
+								<li class="chip">{t}</li>
+							))}
+						</ul>
+					</li>
+				))
+			}
+		</ul>
+
+		<div class="models">
+			<div class="models__head" data-reveal>
+				<p class="label">How we can work together</p>
+				<a class="btn btn--solid" href={bookingHref()}>Discuss your project <Icon name="arrow-up-right" /></a>
+			</div>
+			<ol role="list" class="models__list">
+				{
+					models.map((m, i) => (
+						<li class="model" data-reveal style={`--d:${i}`}>
+							<p class="model__name">
+								<span class="label">{String(i + 1).padStart(2, '0')}</span>
+								{m.name}
+							</p>
+							<p class="model__tagline serif">{m.tagline}</p>
+							<p class="muted">{m.body}</p>
+							<p class="model__best">
+								<span class="label">Best for</span>
+								<span>{m.bestFor}</span>
+							</p>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</div>
+</section>
+
+<style>
+	.services {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		border-top: 1px solid var(--line);
+		border-left: 1px solid var(--line);
+	}
+
+	@media (max-width: 1000px) {
+		.services {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 640px) {
+		.services {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.service {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		padding: clamp(1.5rem, 3vw, 2.25rem);
+		border-right: 1px solid var(--line);
+		border-bottom: 1px solid var(--line);
+		min-height: 22rem;
+	}
+
+	.service__top {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+	}
+
+	.service .chips {
+		margin-top: auto;
+		padding-top: 0.5rem;
+	}
+
+	.service__proof {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		opacity: 0;
+		transform: translateX(-6px);
+		transition:
+			opacity 0.35s var(--ease),
+			transform 0.35s var(--ease),
+			color 0.3s;
+	}
+
+	.service:hover .service__proof,
+	.service__proof:focus-visible {
+		opacity: 1;
+		transform: none;
+	}
+
+	.service__proof:hover {
+		color: var(--fg);
+	}
+
+	@media (hover: none) {
+		.service__proof {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	.service__title {
+		font-size: var(--step-2);
+		letter-spacing: -0.04em;
+		max-width: 14ch;
+	}
+
+	.service__body {
+		color: var(--fg-2);
+		font-size: 0.95rem;
+		line-height: 1.6;
+	}
+
+	.models {
+		margin-top: clamp(4rem, 8vw, 6rem);
+	}
+
+	.models__head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+		padding-bottom: 1.5rem;
+		border-bottom: 1px solid var(--fg);
+	}
+
+	.models__list {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	@media (max-width: 860px) {
+		.models__list {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.model {
+		display: grid;
+		gap: 0.9rem;
+		align-content: start;
+		padding: 2rem 2rem 2rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+
+	@media (min-width: 861px) {
+		.model + .model {
+			padding-left: 2rem;
+			border-left: 1px solid var(--line);
+		}
+	}
+
+	.model__name {
+		display: flex;
+		align-items: baseline;
+		gap: 0.9rem;
+		font-size: var(--step-3);
+		font-weight: 500;
+		letter-spacing: -0.05em;
+		line-height: 1;
+	}
+
+	.model__tagline {
+		font-size: var(--step-1);
+		line-height: 1.25;
+	}
+
+	.model__best {
+		display: grid;
+		gap: 0.3rem;
+		margin-top: 0.5rem;
+		padding-top: 1rem;
+		border-top: 1px dashed var(--line);
+		font-size: 0.9rem;
+	}
+</style>

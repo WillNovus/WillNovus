@@ -1,0 +1,147 @@
+---
+import { sections } from '../lib/content';
+import { SITE } from '../site.config';
+import Icon from './Icon.astro';
+
+const has = await sections();
+const year = new Date().getFullYear();
+
+const explore = [
+	{ href: '/work', label: 'Work', show: true },
+	{ href: '/#services', label: 'Services', show: true },
+	{ href: '/writing', label: 'Writing', show: has.writing },
+	{ href: '/thinking', label: 'Thinking', show: has.thinking },
+	{ href: '/library', label: 'Library', show: has.library },
+	{ href: '/rss.xml', label: 'RSS', show: has.writing },
+].filter((l) => l.show);
+---
+
+<footer class="footer">
+	<div class="container">
+		<div class="footer__grid">
+			<div class="footer__intro">
+				<p class="label">Elsewhere</p>
+				<ul role="list" class="footer__list">
+					{
+						SITE.socials.map((s) => (
+							<li>
+								<a href={s.href} target="_blank" rel="noopener me" class="footer__social">
+									<span>{s.label}</span>
+									<span class="muted mono">{s.handle}</span>
+									<Icon name="arrow-up-right" size={14} />
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+			<div>
+				<p class="label">Explore</p>
+				<ul role="list" class="footer__list">
+					{
+						explore.map((l) => (
+							<li>
+								<a href={l.href} class="link">
+									{l.label}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+			<div>
+				<p class="label">Contact</p>
+				<ul role="list" class="footer__list">
+					<li><a href={`mailto:${SITE.email}`} class="link">{SITE.email}</a></li>
+					<li class="muted">{SITE.location}</li>
+				</ul>
+			</div>
+		</div>
+
+		<p class="footer__wordmark" aria-hidden="true">
+			Will<span class="serif">Novus</span>
+		</p>
+
+		<div class="footer__bottom label">
+			<span>© {year} {SITE.name}</span>
+			<span>Built with Astro. Deployed on Render.</span>
+			<a href="#top" class="link">Back to top ↑</a>
+		</div>
+	</div>
+</footer>
+
+<style>
+	.footer {
+		border-top: 1px solid var(--line);
+		padding-top: clamp(4rem, 8vw, 6rem);
+		overflow: hidden;
+	}
+
+	.footer__grid {
+		display: grid;
+		grid-template-columns: 2fr 1fr 1.3fr;
+		gap: 3rem var(--gutter);
+	}
+
+	@media (max-width: 800px) {
+		.footer__grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.footer__list {
+		margin-top: 1.25rem;
+		display: grid;
+		gap: 0.6rem;
+	}
+
+	.footer__social {
+		display: grid;
+		grid-template-columns: 7rem 1fr auto;
+		align-items: center;
+		gap: 1rem;
+		padding-block: 0.35rem;
+		border-bottom: 1px solid var(--line);
+		max-width: 26rem;
+		transition: border-color 0.3s;
+	}
+
+	.footer__social:hover {
+		border-color: var(--fg);
+	}
+
+	.footer__social .mono {
+		font-size: 0.85rem;
+	}
+
+	.footer__wordmark {
+		margin-top: clamp(4rem, 8vw, 7rem);
+		font-size: clamp(4rem, 19.5vw, 19rem);
+		line-height: 0.78;
+		font-weight: 600;
+		letter-spacing: -0.075em;
+		text-align: center;
+		white-space: nowrap;
+		user-select: none;
+		background: linear-gradient(to bottom, var(--fg) 30%, transparent 105%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+
+	.footer__wordmark .serif {
+		font-weight: 400;
+		letter-spacing: -0.04em;
+		padding-right: 0.04em;
+	}
+
+	.footer__bottom {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-block: 1.75rem;
+		border-top: 1px solid var(--line);
+		margin-top: 2rem;
+	}
+</style>

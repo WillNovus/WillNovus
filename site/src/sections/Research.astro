@@ -1,0 +1,260 @@
+---
+import ResearchFigure from '../components/figures/ResearchFigure.astro';
+import Icon from '../components/Icon.astro';
+import SectionHead from '../components/SectionHead.astro';
+
+const areas = [
+	{
+		fig: 'parity',
+		n: '5',
+		title: 'Machine learning for molecules and materials',
+		body: 'Molecular representations, property prediction, structure–property relationships, and AI-assisted materials discovery.',
+	},
+	{
+		fig: 'lattice',
+		n: '6',
+		title: 'Energy materials',
+		body: 'Solid-state batteries, ionic conductivity, and materials for more efficient energy systems.',
+	},
+	{
+		fig: 'loop',
+		n: '7',
+		title: 'Scientific agents',
+		body: 'AI systems that read the literature, propose experiments, and close the loop between hypothesis and result. This builds directly on my research-automation work at Solaa.',
+	},
+] as const;
+
+// From the two public repositories. Results are quoted from their READMEs.
+const projects = [
+	{
+		name: 'OmegaGuard',
+		what: 'Optimally tuned range-separated hybrid DFT on PySCF, with a verification loop that won’t trust a number until it has passed physics checks.',
+		result:
+			'Caught an SCF run that had converged to a saddle point, which no residual flagged, and re-tuned on the stable state. The tuned eigenvalue and total-energy gaps then agree to <span class="num">0.04 eV</span>.',
+		tags: ['PySCF', 'RDKit', 'DFT'],
+		href: 'https://github.com/WillNovus/OmegaGuard',
+	},
+	{
+		name: 'D2K Loop',
+		what: 'Verified descriptors and experiment planning for combinatorial electrocatalyst libraries. Only checked data becomes a training label; a Gaussian process proposes the next compositions.',
+		result:
+			'Reproduces the published OCx24 HER model exactly (MAE <span class="num">0.080 V</span>), then tests whether computed adsorption energies predict experiments better than composition alone.',
+		tags: ['Electrocatalysis', 'Gaussian processes', 'LangGraph'],
+		href: 'https://github.com/WillNovus/d2k-loop',
+	},
+];
+---
+
+<section class="section research" id="research" aria-labelledby="research-title">
+	<div class="container">
+		<SectionHead index="04" label="Research direction" id="research-title">
+			<Fragment slot="title">Where I’m <em>heading.</em></Fragment>
+		</SectionHead>
+
+		<p class="research__intro" data-reveal>
+			My background in chemistry gives me a feel for the problems. My engineering work gives me the tools. I’m bringing
+			the two together in three areas:
+		</p>
+
+		<ol class="areas">
+			{
+				areas.map((a, i) => (
+					<li class="area" data-reveal style={`--d: ${i}`}>
+						<ResearchFigure kind={a.fig} n={a.n} />
+						<p class="label area__n">Area {String(i + 1).padStart(2, '0')}</p>
+						<h3 class="area__title">{a.title}</h3>
+						<p class="area__body">{a.body}</p>
+					</li>
+				))
+			}
+		</ol>
+
+		<p class="lab" data-reveal>
+			<span class="label lab__k">Lab background</span>
+			<span class="lab__v">Research internship in a materials characterization lab, working with XPS, XRD, and SEM.</span>
+		</p>
+
+		<div class="progress">
+			<div class="progress__intro" data-reveal>
+				<p class="label">In progress · open source</p>
+				<h3 class="progress__title">Agents propose; <em>checks certify.</em></h3>
+				<p class="progress__lede">
+					Two projects where language models may plan and explain, but deterministic checks decide whether a number is
+					right.
+				</p>
+			</div>
+
+			<ul class="progress__list">
+				{
+					projects.map((p, i) => (
+						<li class="repo" data-reveal style={`--d: ${i + 1}`}>
+							<div class="repo__head">
+								<h4 class="repo__name">{p.name}</h4>
+								<a class="meta-link repo__link" href={p.href} target="_blank" rel="noopener">
+									GitHub <Icon name="arrow-up-right" size={12} />
+									<span class="sr-only">: {p.name} (opens in a new tab)</span>
+								</a>
+							</div>
+							<p class="repo__what">{p.what}</p>
+							<p class="repo__result">
+								<span class="label repo__k">Result so far</span>
+								<span set:html={p.result} />
+							</p>
+							<ul class="tags">
+								{p.tags.map((t) => (
+									<li>{t}</li>
+								))}
+							</ul>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</div>
+</section>
+
+<style>
+	.research__intro {
+		max-width: 46ch;
+		margin-bottom: clamp(3rem, 6vw, 4.5rem);
+		font-family: var(--font-serif);
+		font-size: clamp(1.5rem, 1.15rem + 1.1vw, 2.1rem);
+		line-height: 1.22;
+		color: var(--fg);
+	}
+
+	.areas {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--gutter);
+	}
+
+	.area {
+		display: grid;
+		align-content: start;
+	}
+
+	.area__n {
+		margin-top: 1.6rem;
+	}
+
+	.area__title {
+		margin-top: 0.6rem;
+		font-size: clamp(1.45rem, 1.2rem + 0.75vw, 1.95rem);
+		line-height: 1.08;
+	}
+
+	.area__body {
+		margin-top: 0.85rem;
+		font-size: 0.95rem;
+		line-height: 1.6;
+	}
+
+	@media (max-width: 960px) {
+		.areas {
+			grid-template-columns: 1fr;
+			gap: 3.5rem;
+			max-width: 34rem;
+		}
+	}
+
+	.lab {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.5rem 1.5rem;
+		margin-top: clamp(3rem, 6vw, 4.5rem);
+		padding-block: 1.25rem;
+		border-block: 1px solid var(--line);
+	}
+
+	.lab__v {
+		font-size: 0.95rem;
+	}
+
+	/* In progress */
+	.progress {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		column-gap: var(--gutter);
+		row-gap: 2.5rem;
+		margin-top: clamp(4.5rem, 9vw, 7rem);
+	}
+
+	.progress__intro {
+		grid-column: 1 / span 4;
+	}
+
+	.progress__title {
+		margin-top: 1rem;
+		font-size: var(--t-h3);
+		line-height: 1.04;
+	}
+
+	.progress__lede {
+		margin-top: 1.1rem;
+		font-size: 0.95rem;
+		line-height: 1.6;
+		color: var(--fg-2);
+		max-width: 36ch;
+	}
+
+	.progress__list {
+		grid-column: 6 / span 7;
+		display: grid;
+		gap: 1px;
+		background: var(--line);
+		border: 1px solid var(--line);
+	}
+
+	.repo {
+		display: grid;
+		gap: 0.9rem;
+		padding: clamp(1.4rem, 3vw, 2rem);
+		background: var(--bg);
+		transition: background-color 0.5s var(--ease);
+	}
+
+	.repo:hover {
+		background: var(--panel);
+	}
+
+	.repo__head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	.repo__name {
+		font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.9rem);
+		line-height: 1.05;
+	}
+
+	.repo__link {
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+	}
+
+	.repo__what {
+		font-size: 0.95rem;
+		line-height: 1.6;
+	}
+
+	.repo__result {
+		display: grid;
+		gap: 0.35rem;
+		padding-left: 1rem;
+		border-left: 1px solid var(--line-3);
+		font-size: 0.9rem;
+		line-height: 1.6;
+		color: var(--fg-2);
+	}
+
+	@media (max-width: 960px) {
+		.progress__intro,
+		.progress__list {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

@@ -1,0 +1,60 @@
+---
+import Footer from '../components/Footer.astro';
+import Head from '../components/Head.astro';
+import Header from '../components/Header.astro';
+
+type Props = {
+	title?: string;
+	description?: string;
+	image?: string;
+	type?: 'website' | 'article';
+	publishedTime?: Date;
+	noindex?: boolean;
+};
+
+const props = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+	<head>
+		<Head {...props} />
+	</head>
+	<body id="top">
+		<a class="skip-link" href="#main">Skip to content</a>
+		<Header />
+		<main id="main">
+			<slot />
+		</main>
+		<Footer />
+
+		<script>
+			// Scroll reveals
+			const io = new IntersectionObserver(
+				(entries) => {
+					for (const e of entries) {
+						if (e.isIntersecting) {
+							e.target.classList.add('is-in');
+							io.unobserve(e.target);
+						}
+					}
+				},
+				{ rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+			);
+			document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+			// Pointer position for .spot cards
+			document.addEventListener(
+				'pointermove',
+				(e) => {
+					const el = (e.target as Element | null)?.closest<HTMLElement>('.spot');
+					if (!el) return;
+					const r = el.getBoundingClientRect();
+					el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+					el.style.setProperty('--my', `${e.clientY - r.top}px`);
+				},
+				{ passive: true },
+			);
+		</script>
+	</body>
+</html>

@@ -1,0 +1,76 @@
+---
+import Footer from '../components/Footer.astro';
+import Head from '../components/Head.astro';
+import Header from '../components/Header.astro';
+
+type Props = {
+	title?: string;
+	description?: string;
+	image?: string;
+	noindex?: boolean;
+};
+
+const props = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<Head {...props} />
+	</head>
+	<body>
+		<a class="skip-link" href="#main">Skip to content</a>
+		<div class="frame" aria-hidden="true"></div>
+		<Header />
+		<main id="main">
+			<slot />
+		</main>
+		<Footer />
+
+		<script>
+			// Size the line-draw dashes (see .draw in global.css) to each figure's on-screen scale.
+			const figures = document.querySelectorAll<SVGSVGElement>('svg.fig');
+			const sizeDashes = new ResizeObserver((entries) => {
+				for (const { target } of entries) {
+					const svg = target as SVGSVGElement;
+					const box = svg.viewBox.baseVal;
+					if (!box || !box.width) continue;
+					const scale = svg.getBoundingClientRect().width / box.width;
+					svg.style.setProperty('--k', (Math.max(1, scale) * 1.03).toFixed(3));
+				}
+			});
+			figures.forEach((svg) => sizeDashes.observe(svg));
+
+			// Reveal text and draw figures as they enter the viewport, once.
+			const io = new IntersectionObserver(
+				(entries) => {
+					for (const entry of entries) {
+						if (!entry.isIntersecting) continue;
+						entry.target.classList.add('is-in');
+						io.unobserve(entry.target);
+					}
+				},
+				{ rootMargin: '0px 0px -9% 0px' },
+			);
+			document.querySelectorAll('[data-reveal], [data-draw]').forEach((el) => io.observe(el));
+
+			// Copy-to-clipboard buttons: <button data-copy="text">.
+			document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+				const label = btn.querySelector<HTMLElement>('[data-copy-label]');
+				btn.addEventListener('click', async () => {
+					try {
+						await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+						btn.dataset.copied = '';
+						if (label) label.textContent = 'Copied';
+						setTimeout(() => {
+							delete btn.dataset.copied;
+							if (label) label.textContent = 'Copy';
+						}, 1800);
+					} catch {
+						// Clipboard blocked: the address is on screen and the mailto link still works.
+					}
+				});
+			});
+		</script>
+	</body>
+</html>

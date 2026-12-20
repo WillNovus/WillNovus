@@ -1,0 +1,242 @@
+---
+import { Picture } from 'astro:assets';
+import workbench from '../assets/workbench.jpg';
+import Icon from '../components/Icon.astro';
+import SectionHead from '../components/SectionHead.astro';
+import { mailto, SITE } from '../site.config';
+---
+
+<section class="section contact" id="contact" aria-labelledby="contact-title">
+	<div class="container">
+		<SectionHead index="05" label="Collaboration" id="contact-title">
+			<Fragment slot="title">Let’s build something <em>hard.</em></Fragment>
+		</SectionHead>
+
+		<div class="grid contact__grid">
+			<div class="contact__text">
+				<p class="contact__lead" data-reveal>
+					I’d like to hear from founders, engineers, and scientists working on ambitious problems, especially where AI
+					meets chemistry, materials, or energy.
+				</p>
+				<p class="contact__body" data-reveal style="--d: 1">
+					Building a product, testing a hypothesis, or stuck on an unusual engineering problem? I’d be glad to talk.
+				</p>
+
+				<div class="contact__actions" data-reveal style="--d: 2">
+					<a class="btn btn--primary" href={mailto()}>Email <Icon name="arrow-right" /></a>
+					<a class="btn" href={SITE.links.whatsapp} target="_blank" rel="noopener">
+						WhatsApp <Icon name="arrow-up-right" />
+						<span class="sr-only">(opens in a new tab)</span>
+					</a>
+					<a class="btn" href={SITE.links.github} target="_blank" rel="noopener me">
+						GitHub <Icon name="arrow-up-right" />
+						<span class="sr-only">(opens in a new tab)</span>
+					</a>
+					<a class="btn" href={SITE.links.linkedin} target="_blank" rel="noopener me">
+						LinkedIn <Icon name="arrow-up-right" />
+						<span class="sr-only">(opens in a new tab)</span>
+					</a>
+				</div>
+
+				<dl class="contact__address" data-reveal style="--d: 3">
+					{
+						[
+							{ label: 'Write to', text: SITE.email, href: mailto(), copy: SITE.email, external: false },
+							{
+								label: 'WhatsApp',
+								text: SITE.whatsapp.display,
+								href: SITE.links.whatsapp,
+								copy: SITE.whatsapp.number,
+								external: true,
+							},
+						].map((row) => (
+							<div class="contact__row">
+								<dt class="label">{row.label}</dt>
+								<dd>
+									<a
+										class="link contact__value"
+										href={row.href}
+										{...(row.external ? { target: '_blank', rel: 'noopener' } : {})}
+									>
+										{row.text}
+									</a>
+									<button class="contact__copy" type="button" data-copy={row.copy} aria-label={`Copy ${row.text}`}>
+										<Icon name="copy" size={13} class="contact__copy-icon" />
+										<Icon name="check" size={13} class="contact__check-icon" />
+										<span data-copy-label aria-live="polite">Copy</span>
+									</button>
+								</dd>
+							</div>
+						))
+					}
+				</dl>
+			</div>
+
+			<figure class="plate contact__plate" data-reveal style="--d: 1">
+				<div class="plate__head">
+					<span class="label contact__plate-n">Plate II</span>
+					<span class="label">The workbench</span>
+				</div>
+				<Picture
+					src={workbench}
+					alt="A dark room before dawn: two monitors and a laptop full of code on a standing desk, a clock reading 06:52, an open PC case beneath."
+					formats={['avif', 'webp']}
+					widths={[480, 720, 960, 1280]}
+					sizes="(max-width: 1024px) calc(100vw - 4rem), 36rem"
+					class="contact__img"
+					loading="lazy"
+					decoding="async"
+				/>
+				<figcaption class="plate__caption">The workbench, 06:52.</figcaption>
+			</figure>
+		</div>
+	</div>
+</section>
+
+<style>
+	.contact__grid {
+		row-gap: 3.5rem;
+		align-items: start;
+	}
+
+	.contact__text {
+		grid-column: 1 / span 6;
+	}
+
+	.contact__plate {
+		grid-column: 8 / span 5;
+	}
+
+	.contact__lead {
+		font-family: var(--font-serif);
+		font-size: clamp(1.6rem, 1.2rem + 1.25vw, 2.3rem);
+		line-height: 1.18;
+		color: var(--fg);
+		max-width: 32ch;
+		text-wrap: balance;
+	}
+
+	.contact__body {
+		margin-top: 1.5rem;
+		font-size: var(--t-lead);
+		max-width: 46ch;
+	}
+
+	.contact__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 2.5rem;
+	}
+
+	/* Label, value and copy button share three columns, so both rows line up. */
+	.contact__address {
+		display: grid;
+		grid-template-columns: 6.25rem max-content max-content;
+		align-items: center;
+		gap: 0.9rem 1.1rem;
+		margin-top: 2rem;
+		padding-top: 1.4rem;
+		border-top: 1px solid var(--line);
+	}
+
+	.contact__row,
+	.contact__row dd {
+		display: grid;
+		grid-template-columns: subgrid;
+		align-items: center;
+	}
+
+	.contact__row {
+		grid-column: 1 / -1;
+	}
+
+	.contact__row dd {
+		grid-column: 2 / -1;
+	}
+
+	.contact__value {
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+	}
+
+	.contact__copy {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		height: 28px;
+		padding-inline: 0.6rem;
+		border: 1px solid var(--line-2);
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--meta);
+		transition:
+			color 0.3s var(--ease),
+			border-color 0.3s var(--ease);
+	}
+
+	.contact__copy:hover {
+		color: var(--fg);
+		border-color: var(--fg-2);
+	}
+
+	.contact__copy :global(.contact__check-icon) {
+		display: none;
+	}
+
+	.contact__copy[data-copied] {
+		color: var(--fg);
+	}
+
+	.contact__copy[data-copied] :global(.contact__copy-icon) {
+		display: none;
+	}
+
+	.contact__copy[data-copied] :global(.contact__check-icon) {
+		display: block;
+	}
+
+	.contact__plate-n {
+		color: var(--fg);
+	}
+
+	.contact__plate :global(.contact__img) {
+		width: 100%;
+		aspect-ratio: 5 / 4;
+		object-fit: cover;
+		object-position: 40% 35%;
+	}
+
+	/* Phones: the label sits above its value, so each value keeps its copy button beside it. */
+	@media (max-width: 520px) {
+		.contact__address {
+			grid-template-columns: minmax(0, 1fr);
+			row-gap: 1.2rem;
+		}
+
+		.contact__row {
+			grid-template-columns: minmax(0, 1fr);
+			row-gap: 0.45rem;
+		}
+
+		.contact__row dd {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.6rem 1.1rem;
+			grid-column: 1;
+		}
+	}
+
+	@media (max-width: 1024px) {
+		.contact__text,
+		.contact__plate {
+			grid-column: 1 / -1;
+		}
+
+		.contact__plate {
+			max-width: 36rem;
+		}
+	}
+</style>

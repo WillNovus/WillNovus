@@ -1,0 +1,121 @@
+---
+import { SITE, bookingHref, mailto } from '../site.config';
+import Icon from './Icon.astro';
+
+interface Props {
+	index?: string;
+}
+const { index = '06' } = Astro.props;
+---
+
+<section class="section contact" id="contact" aria-labelledby="contact-title">
+	<div class="container">
+		<p class="label contact__label" data-reveal>({index}) Contact</p>
+		<h2 class="contact__title" id="contact-title" data-reveal style="--d:1">
+			Have a hard problem <br />worth <span class="serif">automating?</span>
+		</h2>
+		<div class="contact__grid">
+			<p class="lede" data-reveal style="--d:2">
+				Tell me what you’re building, where it hurts and when you need it. I’ll tell you honestly whether AI is
+				the right tool, and what it would take.
+			</p>
+			<div class="contact__actions" data-reveal style="--d:3">
+				<a class="contact__email" href={mailto()}>
+					<span>{SITE.email}</span>
+					<Icon name="arrow-up-right" size={28} />
+				</a>
+				<div class="contact__buttons">
+					<a class="btn btn--solid" href={bookingHref()}>
+						{SITE.bookingUrl ? 'Book an intro call' : 'Email me'}
+						<Icon name="arrow-up-right" />
+					</a>
+					{
+						SITE.socials.slice(0, 3).map((s) => (
+							<a class="btn" href={s.href} target="_blank" rel="noopener me">
+								{s.label}
+							</a>
+						))
+					}
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.contact {
+		padding-block: clamp(6rem, 14vw, 12rem);
+		overflow: hidden;
+	}
+
+	.contact::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: radial-gradient(ellipse 60% 50% at 50% 100%, color-mix(in oklab, var(--fg) 9%, transparent), transparent 70%);
+	}
+
+	.contact__title {
+		margin-top: 2rem;
+		font-size: var(--step-5);
+		line-height: 0.9;
+		letter-spacing: -0.058em;
+	}
+
+	.contact__title .serif {
+		padding-right: 0.06em;
+	}
+
+	.contact__grid {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		gap: 3rem var(--gutter);
+		margin-top: clamp(3rem, 6vw, 5rem);
+		align-items: end;
+	}
+
+	.contact__grid .lede {
+		grid-column: 1 / span 5;
+	}
+
+	.contact__actions {
+		grid-column: 7 / -1;
+		display: grid;
+		gap: 1.5rem;
+	}
+
+	@media (max-width: 960px) {
+		.contact__grid .lede,
+		.contact__actions {
+			grid-column: 1 / -1;
+		}
+	}
+
+	.contact__email {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--fg);
+		font-size: clamp(1.15rem, 0.6rem + 2.3vw, 2.4rem);
+		letter-spacing: -0.04em;
+		overflow-wrap: anywhere;
+	}
+
+	.contact__email :global(svg) {
+		flex-shrink: 0;
+		transition: transform 0.45s var(--ease);
+	}
+
+	.contact__email:hover :global(svg) {
+		transform: translate(4px, -4px) rotate(0deg);
+	}
+
+	.contact__buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+</style>

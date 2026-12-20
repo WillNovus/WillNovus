@@ -1,0 +1,39 @@
+---
+import Icon from '../components/Icon.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Not found" noindex>
+	<section class="nf container">
+		<p class="label">Error 404 · route not found</p>
+		<h1 class="nf__code" aria-hidden="true">4<span class="serif">0</span>4</h1>
+		<p class="lede">The router couldn’t classify this request with enough confidence. Let’s go somewhere known.</p>
+		<div class="nf__cta">
+			<a class="btn btn--solid" href="/">Home <Icon name="arrow-right" /></a>
+			<a class="btn" href="/work">See the work</a>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.nf {
+		min-height: calc(100dvh - var(--header-h) - 10rem);
+		display: grid;
+		align-content: center;
+		gap: 1.5rem;
+		padding-block: 4rem;
+	}
+
+	.nf__code {
+		font-size: clamp(8rem, 30vw, 26rem);
+		line-height: 0.8;
+		letter-spacing: -0.08em;
+		font-weight: 500;
+	}
+
+	.nf__cta {
+		display: flex;
+		gap: 0.75rem;
+		flex-wrap: wrap;
+	}
+</style>

@@ -1,0 +1,54 @@
+---
+import Contact from '../../components/Contact.astro';
+import WorkList from '../../components/WorkList.astro';
+import Base from '../../layouts/Base.astro';
+import { work } from '../../lib/content';
+
+const items = await work();
+const shipped = items.filter((w) => w.data.kind !== 'lab');
+const lab = items.filter((w) => w.data.kind === 'lab');
+---
+
+<Base title="Work" description="Case studies in multi-agent systems, retrieval and memory, recommendation engines and applied ML.">
+	<section class="page-head container">
+		<p class="label" data-reveal>Work · {items.length} projects</p>
+		<h1 class="display" data-reveal style="--d:1">Selected <span class="serif">work.</span></h1>
+		<p class="lede" data-reveal style="--d:2">
+			Production systems for companies, products of my own, and independent builds where I go deep on a single
+			idea.
+		</p>
+	</section>
+
+	<section class="container block">
+		<h2 class="label block__title">Products & client work</h2>
+		<WorkList items={shipped} />
+	</section>
+
+	{
+		lab.length > 0 && (
+			<section class="container block">
+				<h2 class="label block__title">Lab · independent builds & research</h2>
+				<WorkList items={lab} />
+			</section>
+		)
+	}
+
+	<Contact index="→" />
+</Base>
+
+<style>
+	.page-head {
+		display: grid;
+		gap: 1.75rem;
+		padding-top: clamp(3rem, 8vw, 6rem);
+		padding-bottom: clamp(3rem, 6vw, 5rem);
+	}
+
+	.block {
+		padding-bottom: clamp(4rem, 8vw, 6rem);
+	}
+
+	.block__title {
+		margin-bottom: 1.25rem;
+	}
+</style>

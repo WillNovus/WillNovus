@@ -1,0 +1,237 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+
+const timeline = [
+	{ when: 'Now', what: 'Founder & AI Engineer', where: 'Trybe', href: 'https://trybe.wiki' },
+	{ when: '2025–26', what: 'Founding AI Engineer', where: 'Solaa AI · NTM Technologies', href: 'https://solaa.app' },
+	{ when: '2022–23', what: 'Data Engineer / R&D', where: 'Kite Tech, UK', href: 'https://kitefinancial.io' },
+	{ when: '2022', what: 'AI City Lead, Abuja', where: 'Data Scientists’ Network' },
+	{ when: '2021–22', what: 'Graduate Intern, materials characterisation', where: 'African University of Science & Technology' },
+	{ when: '2020', what: 'A-Level Chemistry Tutor', where: 'Graceland College' },
+	{ when: '2015–19', what: 'BSc Industrial Chemistry', where: 'Delta State University' },
+];
+
+const certs = [
+	{ name: 'Deep Learning Specialization', by: 'DeepLearning.AI', when: '2023', href: 'https://www.credly.com/badges/9ebdf945-56de-47fe-b21d-c3cd58303b2d' },
+	{ name: 'Unsupervised Learning, Recommenders & RL', by: 'DeepLearning.AI', when: '2023', href: 'https://www.coursera.org/account/accomplishments/verify/KMNUYHH9RCX9' },
+	{ name: 'ML Engineering in Production (MLOps)', by: 'DeepLearning.AI', when: '2023', href: 'https://www.linkedin.com/in/will-gabriel-591341182/' },
+	{ name: 'Machine Learning with Python', by: 'IBM', when: '2022', href: 'https://www.credly.com/badges/c6ea972c-a62e-4823-89e7-d7c882b3a64c' },
+];
+---
+
+<section class="section" id="about" aria-labelledby="about-title">
+	<div class="container">
+		<SectionHead index="03" label="About" id="about-title">
+			<Fragment slot="title">From the chemistry lab <br />to the <span class="serif">model stack.</span></Fragment>
+		</SectionHead>
+
+		<div class="about">
+			<div class="about__bio" data-reveal>
+				<p class="about__lead">
+					I trained as an industrial chemist. Before I wrote production code I was preparing specimens for XPS,
+					micro-CT, XRD and SEM, and teaching A-level chemistry to around sixty students a term.
+				</p>
+				<p class="muted">
+					Since 2022 I’ve built ML and AI systems that real users depend on: KYC face verification and
+					customer analytics at a UK web3 fintech, a hierarchical multi-agent research platform as founding AI
+					engineer at Solaa AI, and now Trybe, an AI-led social platform I founded.
+				</p>
+				<p class="muted">
+					I care about the unglamorous parts: deterministic routing, state that survives restarts, citations
+					that check out and traces you can read when something goes wrong.
+				</p>
+
+				<aside class="chess spot">
+					<p class="label">Off the keyboard</p>
+					<p class="chess__title">
+						<span aria-hidden="true">♟</span> National Junior Chess Champion <span class="muted">(OSFI 2018)</span>
+					</p>
+					<ul role="list" class="chess__list muted">
+						<li>Bronze medal, Board 1, West African University Games</li>
+						<li>University chess captain · FIDE ID <a class="link link--under" href="https://ratings.fide.com/profile/8508879" target="_blank" rel="noopener">8508879</a></li>
+						<li>Volunteer, Chess in Slums Africa</li>
+					</ul>
+					<a class="btn chess__cta" href="https://www.chess.com/member/will_novus" target="_blank" rel="noopener">
+						Challenge me on Chess.com <Icon name="arrow-up-right" />
+					</a>
+				</aside>
+			</div>
+
+			<div class="about__side">
+				<div data-reveal style="--d:1">
+					<p class="label">Path</p>
+					<ol role="list" class="timeline">
+						{
+							timeline.map((t) => (
+								<li class="timeline__row">
+									<span class="timeline__when mono">{t.when}</span>
+									<span class="timeline__what">
+										{t.what}
+										<span class="muted">
+											{t.href ? (
+												<a class="link" href={t.href} target="_blank" rel="noopener">
+													{t.where}
+												</a>
+											) : (
+												t.where
+											)}
+										</span>
+									</span>
+								</li>
+							))
+						}
+					</ol>
+				</div>
+
+				<div data-reveal style="--d:2">
+					<p class="label">Certifications</p>
+					<ul role="list" class="certs">
+						{
+							certs.map((c) => (
+								<li>
+									<a class="cert" href={c.href} target="_blank" rel="noopener">
+										<span>{c.name}</span>
+										<span class="muted mono">
+											{c.by} · {c.when}
+										</span>
+										<Icon name="arrow-up-right" size={14} />
+									</a>
+								</li>
+							))
+						}
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.about {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		gap: 4rem var(--gutter);
+	}
+
+	.about__bio {
+		grid-column: 1 / span 6;
+		display: grid;
+		gap: 1.4rem;
+		align-content: start;
+	}
+
+	.about__side {
+		grid-column: 8 / -1;
+		display: grid;
+		gap: 3.5rem;
+		align-content: start;
+	}
+
+	@media (max-width: 960px) {
+		.about__bio,
+		.about__side {
+			grid-column: 1 / -1;
+		}
+	}
+
+	.about__lead {
+		font-size: var(--step-2);
+		line-height: 1.25;
+		letter-spacing: -0.035em;
+	}
+
+	.chess {
+		margin-top: 1.5rem;
+		padding: 1.75rem;
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		display: grid;
+		gap: 0.9rem;
+	}
+
+	.chess__title {
+		font-size: var(--step-1);
+		letter-spacing: -0.03em;
+		line-height: 1.3;
+	}
+
+	.chess__list {
+		display: grid;
+		gap: 0.3rem;
+		font-size: 0.95rem;
+	}
+
+	.chess__cta {
+		justify-self: start;
+		margin-top: 0.5rem;
+		--btn-h: 44px;
+		font-size: 0.88rem;
+	}
+
+	.timeline,
+	.certs {
+		margin-top: 1rem;
+		border-top: 1px solid var(--line);
+	}
+
+	.timeline__row {
+		display: grid;
+		grid-template-columns: 5.5rem 1fr;
+		gap: 1rem;
+		padding-block: 0.95rem;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.timeline__when {
+		font-size: 0.8rem;
+		color: var(--fg-3);
+		padding-top: 0.15rem;
+	}
+
+	.timeline__what {
+		display: grid;
+		gap: 0.1rem;
+		font-weight: 500;
+		letter-spacing: -0.02em;
+	}
+
+	.timeline__what .muted {
+		font-weight: 400;
+		font-size: 0.92rem;
+	}
+
+	.cert {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		grid-template-rows: auto auto;
+		column-gap: 1rem;
+		padding-block: 0.95rem;
+		border-bottom: 1px solid var(--line);
+		transition: border-color 0.3s;
+	}
+
+	.cert:hover {
+		border-color: var(--fg);
+	}
+
+	.cert .mono {
+		font-size: 0.76rem;
+		grid-row: 2;
+	}
+
+	.cert :global(svg) {
+		grid-row: 1 / span 2;
+		grid-column: 2;
+		align-self: center;
+		color: var(--fg-3);
+		transition:
+			color 0.3s,
+			transform 0.35s var(--ease);
+	}
+
+	.cert:hover :global(svg) {
+		color: var(--fg);
+		transform: translate(2px, -2px);
+	}
+</style>

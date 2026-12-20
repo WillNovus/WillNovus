@@ -1,0 +1,59 @@
+---
+import Molecule from '../components/figures/Molecule.astro';
+import SectionHead from '../components/SectionHead.astro';
+---
+
+<section class="section intro" id="intro" aria-labelledby="intro-title">
+	<div class="container">
+		<SectionHead index="01" label="Introduction" id="intro-title" srTitle="Introduction" />
+
+		<div class="grid intro__text">
+			<p class="intro__statement" data-reveal>
+				I started in Industrial Chemistry, studying how matter and energy behave. I ended up building
+				software that <em>reasons.</em>
+			</p>
+			<p class="intro__follow" data-reveal style="--d: 2">
+				The two are closer than they look. Both come down to modelling complex systems well enough to change them.
+			</p>
+		</div>
+
+		<div class="intro__figure" data-reveal style="--d: 1">
+			<Molecule />
+		</div>
+	</div>
+</section>
+
+<style>
+	.intro__text {
+		row-gap: 2rem;
+		margin-bottom: clamp(4rem, 8vw, 6.5rem);
+	}
+
+	.intro__statement {
+		grid-column: 1 / span 10;
+		font-family: var(--font-serif);
+		font-size: var(--t-statement);
+		line-height: 1.12;
+		letter-spacing: -0.012em;
+		color: var(--fg);
+		text-wrap: balance;
+	}
+
+	.intro__statement em {
+		font-style: italic;
+	}
+
+	.intro__follow {
+		grid-column: 7 / span 5;
+		font-size: var(--t-lead);
+		line-height: 1.6;
+		color: var(--fg-body);
+	}
+
+	@media (max-width: 900px) {
+		.intro__statement,
+		.intro__follow {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

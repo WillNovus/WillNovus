@@ -1,0 +1,48 @@
+---
+import Icon from '../components/Icon.astro';
+import Sky from '../components/Sky.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Not found" noindex>
+	<section class="nf">
+		<Sky variant="footer" />
+		<div class="container nf__inner">
+			<p class="label" data-sky-clear>Error 404</p>
+			<h1 class="nf__title" data-sky-clear>Nothing at these <em>coordinates.</em></h1>
+			<p class="nf__body" data-sky-clear>The page you were looking for isn’t here. It may have moved, or it never existed.</p>
+			<a class="btn btn--primary" href="/">Back to the homepage <Icon name="arrow-right" /></a>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.nf {
+		position: relative;
+		overflow: hidden;
+		isolation: isolate;
+	}
+
+	.nf :global(.sky) {
+		z-index: -1;
+	}
+
+	.nf__inner {
+		display: grid;
+		justify-items: start;
+		align-content: center;
+		gap: 1.5rem;
+		min-height: 88svh;
+		padding-block: calc(var(--header-h) + 4rem) 5rem;
+	}
+
+	.nf__title {
+		font-size: var(--t-h2);
+		max-width: 14ch;
+	}
+
+	.nf__body {
+		max-width: 44ch;
+		margin-bottom: 0.75rem;
+	}
+</style>

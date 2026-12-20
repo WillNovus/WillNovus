@@ -1,0 +1,89 @@
+---
+/**
+ * Deterministic monochrome artwork generated from a seed string, so every
+ * project gets its own cover without needing images.
+ */
+import { hash } from '../lib/content';
+
+interface Props {
+	seed: string;
+	/** 0 = halftone, 1 = spectrogram, 2 = rings. Defaults to a hash of the seed. */
+	variant?: number;
+	class?: string;
+}
+
+const { seed, class: className } = Astro.props;
+const h = hash(seed);
+const variant = (Astro.props.variant ?? h) % 3;
+const a = 0.25 + ((h >> 3) % 100) / 180;
+const b = 0.2 + ((h >> 10) % 100) / 200;
+const phase = ((h >> 17) % 628) / 100;
+
+const W = 400;
+const H = 260;
+
+type Dot = { x: number; y: number; r: number };
+type Bar = { x: number; h: number };
+type Ring = { cx: number; cy: number; r: number };
+
+let dots: Dot[] = [];
+let bars: Bar[] = [];
+let rings: Ring[] = [];
+
+if (variant === 0) {
+	// Halftone wave field
+	const cols = 26;
+	const rows = 17;
+	for (let i = 0; i < cols; i++) {
+		for (let j = 0; j < rows; j++) {
+			const v = (Math.sin(i * a + phase) * Math.cos(j * b * 1.6 - phase) + 1) / 2;
+			const r = Math.max(0.35, v * 5.2);
+			dots.push({ x: 10 + (i * (W - 20)) / (cols - 1), y: 10 + (j * (H - 20)) / (rows - 1), r });
+		}
+	}
+} else if (variant === 1) {
+	// Spectrogram bars
+	const n = 64;
+	for (let i = 0; i < n; i++) {
+		const v =
+			Math.abs(Math.sin(i * a * 0.6 + phase)) * 0.6 +
+			Math.abs(Math.cos(i * b * 0.9 - phase)) * 0.4;
+		bars.push({ x: 8 + (i * (W - 16)) / n, h: 12 + v * (H - 40) });
+	}
+} else {
+	// Offset concentric rings
+	const cx = W * (0.3 + ((h >> 5) % 40) / 100);
+	const cy = H * (0.35 + ((h >> 12) % 30) / 100);
+	for (let k = 1; k <= 22; k++) {
+		rings.push({ cx: cx + Math.sin(k * a + phase) * k * 1.6, cy: cy + Math.cos(k * b) * k * 0.9, r: k * 11 });
+	}
+}
+---
+
+<svg
+	class:list={['glyph', className]}
+	viewBox={`0 0 ${W} ${H}`}
+	preserveAspectRatio="xMidYMid slice"
+	role="img"
+	aria-hidden="true"
+>
+	<g fill="currentColor">
+		{dots.map((d) => <circle cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={d.r.toFixed(2)} />)}
+		{
+			bars.map((bar) => (
+				<rect x={bar.x.toFixed(1)} y={((H - bar.h) / 2).toFixed(1)} width="2.4" height={bar.h.toFixed(1)} rx="1.2" />
+			))
+		}
+	</g>
+	<g fill="none" stroke="currentColor" stroke-width="0.9">
+		{rings.map((r) => <circle cx={r.cx.toFixed(1)} cy={r.cy.toFixed(1)} r={r.r.toFixed(1)} />)}
+	</g>
+</svg>
+
+<style>
+	.glyph {
+		width: 100%;
+		height: 100%;
+		color: var(--fg);
+	}
+</style>

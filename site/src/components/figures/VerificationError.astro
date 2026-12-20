@@ -1,0 +1,189 @@
+---
+/** Fig. 4: Kite Financial. Face-verification error, indexed to the previous pipeline. */
+import Plate from '../Plate.astro';
+
+const ticks = [0, 25, 50, 75, 100];
+const after = 0.67;
+---
+
+<Plate n="4" title="Kite Financial · KYC verification error" class="ve">
+	<p class="ve__readout">
+		<span class="ve__big">~33%</span>
+		<span class="ve__what">lower face-verification error</span>
+	</p>
+
+	<div
+		class="ve__chart"
+		role="img"
+		aria-label="Lollipop chart. Face-verification error indexed to the previous pipeline: 100 with Google Cloud Vision, about 67 with the DeepFace pipeline."
+	>
+		<div class="ve__row">
+			<span class="label">Cloud Vision</span>
+			<span class="ve__track">
+				<span class="ve__stem draw-x" style="--v: 1; --base: 200ms"></span>
+				<span class="ve__dot ve__dot--before draw-fade" style="--v: 1; --base: 900ms"></span>
+			</span>
+			<span class="ve__value">100</span>
+		</div>
+		<div class="ve__row">
+			<span class="label">DeepFace</span>
+			<span class="ve__track">
+				<span class="ve__stem draw-x" style={`--v: ${after}; --base: 500ms`}></span>
+				<span class="ve__gap draw-fade" style={`--from: ${after}; --base: 1300ms`}>
+					<span class="ve__gap-label">−33%</span>
+				</span>
+				<span class="ve__dot ve__dot--after draw-fade" style={`--v: ${after}; --base: 1100ms`}></span>
+			</span>
+			<span class="ve__value">~67</span>
+		</div>
+		<div class="ve__axis" aria-hidden="true">
+			<span></span>
+			<span class="ve__scale">
+				{
+					ticks.map((t) => (
+						<span class="ve__tick" style={`--x:${t / 100}`}>
+							{t}
+						</span>
+					))
+				}
+			</span>
+			<span class="label ve__unit">index</span>
+		</div>
+	</div>
+
+	<Fragment slot="caption">
+		Face-verification error in the KYC flow, indexed to the previous pipeline on Google Cloud Vision, which struggled
+		with grayscale ID photos. The replacement was a DeepFace pipeline tuned for them.
+	</Fragment>
+</Plate>
+
+<style>
+	.ve__readout {
+		display: grid;
+		gap: 0.45rem;
+		margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
+	}
+
+	.ve__big {
+		font-family: var(--font-mono);
+		font-size: clamp(2.3rem, 1.6rem + 2.2vw, 3.4rem);
+		line-height: 1;
+		letter-spacing: -0.05em;
+		color: var(--accent);
+	}
+
+	.ve__what {
+		font-size: 0.875rem;
+		color: var(--fg-2);
+	}
+
+	.ve__chart {
+		display: grid;
+		gap: 0.55rem;
+	}
+
+	.ve__row,
+	.ve__axis {
+		display: grid;
+		grid-template-columns: 6.25rem 1fr 3rem;
+		align-items: center;
+		gap: 0.9rem;
+	}
+
+	.ve__track {
+		position: relative;
+		height: 34px;
+		border-left: 1px solid var(--line-3);
+		background-image: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 25%);
+	}
+
+	.ve__stem {
+		position: absolute;
+		left: 0;
+		top: 50%;
+		width: calc(var(--v) * 100%);
+		height: 1px;
+		background: var(--line-3);
+	}
+
+	.ve__dot {
+		position: absolute;
+		top: 50%;
+		left: calc(var(--v) * 100%);
+		width: 11px;
+		height: 11px;
+		margin: -5.5px 0 0 -5.5px;
+		border-radius: 50%;
+	}
+
+	.ve__dot--before {
+		border: 1px solid var(--fg);
+		background: var(--panel);
+	}
+
+	.ve__dot--after {
+		background: var(--fg);
+	}
+
+	/* The reduction: a dashed bracket from the new value back to the old one. */
+	.ve__gap {
+		position: absolute;
+		top: 50%;
+		left: calc(var(--from) * 100%);
+		right: 0;
+		height: 1px;
+		background: repeating-linear-gradient(to right, var(--brass) 0 3px, transparent 3px 6px);
+	}
+
+	.ve__gap-label {
+		position: absolute;
+		left: 50%;
+		bottom: 7px;
+		transform: translateX(-50%);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--accent);
+	}
+
+	.ve__value {
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		color: var(--fg);
+		text-align: right;
+	}
+
+	.ve__scale {
+		position: relative;
+		height: 1rem;
+	}
+
+	.ve__tick {
+		position: absolute;
+		left: calc(var(--x) * 100%);
+		transform: translateX(-50%);
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		color: var(--meta);
+	}
+
+	.ve__unit {
+		text-align: right;
+	}
+
+	@media (max-width: 520px) {
+		.ve__row,
+		.ve__axis {
+			grid-template-columns: 5.2rem 1fr 2.4rem;
+			gap: 0.6rem;
+		}
+
+		/* The last value sits inside the axis end, clear of the unit. */
+		.ve__tick:last-child {
+			transform: translateX(-100%);
+		}
+
+		.ve__unit {
+			letter-spacing: 0.04em;
+		}
+	}
+</style>

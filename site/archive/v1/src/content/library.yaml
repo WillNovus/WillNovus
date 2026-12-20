@@ -1,0 +1,24 @@
+# Books, papers, essays and talks shown on /library.
+# One entry per key. The key is a short unique id.
+#
+# kind:     book | paper | essay | talk          (required)
+# title:    string                               (required)
+# authors:  string                               (required)
+# year:     number                               (optional)
+# url:      link to arXiv / publisher / PDF      (optional)
+# status:   read | reading | queued              (default: read)
+# note:     one line on why it mattered to you   (optional, shown in italics)
+# tags:     [agents, rl]                         (optional)
+# favorite: true                                 (optional, adds ✦)
+# draft:    true                                 (hidden in production)
+#
+# Example. Uncomment and edit:
+#
+# example-paper:
+#   kind: paper
+#   title: Title of the paper
+#   authors: First Author, Second Author
+#   year: 2024
+#   url: https://arxiv.org/abs/0000.00000
+#   note: Why this one changed how I build.
+#   favorite: true

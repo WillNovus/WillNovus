@@ -1,0 +1,56 @@
+---
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
+import Hero from '../components/Hero.astro';
+import Icon from '../components/Icon.astro';
+import Marquee from '../components/Marquee.astro';
+import PostList from '../components/PostList.astro';
+import Process from '../components/Process.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Services from '../components/Services.astro';
+import WorkList from '../components/WorkList.astro';
+import Base from '../layouts/Base.astro';
+import { posts, work } from '../lib/content';
+
+const featured = (await work()).filter((w) => w.data.featured);
+const latest = (await posts()).slice(0, 3);
+---
+
+<Base>
+	<Hero />
+	<Marquee />
+	<Services />
+
+	<section class="section" id="work" aria-labelledby="work-title">
+		<div class="container">
+			<SectionHead index="02" label="Selected work" id="work-title">
+				<Fragment slot="title">Shipped, in <span class="serif">production,</span> with real users.</Fragment>
+				<a slot="aside" class="btn" href="/work">All projects <Icon name="arrow-right" /></a>
+			</SectionHead>
+			<WorkList items={featured} />
+		</div>
+	</section>
+
+	<About />
+	<Process />
+
+	{
+		latest.length > 0 && (
+			<section class="section" id="writing" aria-labelledby="writing-title">
+				<div class="container">
+					<SectionHead index="05" label="Writing" id="writing-title">
+						<Fragment slot="title">
+							Notes from the <span class="serif">build.</span>
+						</Fragment>
+						<a slot="aside" class="btn" href="/writing">
+							All writing <Icon name="arrow-right" />
+						</a>
+					</SectionHead>
+					<PostList posts={latest} />
+				</div>
+			</section>
+		)
+	}
+
+	<Contact index={latest.length > 0 ? '06' : '05'} />
+</Base>

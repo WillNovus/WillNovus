@@ -1,0 +1,118 @@
+---
+import Icon from '../components/Icon.astro';
+import Base from './Base.astro';
+
+interface Props {
+	title: string;
+	description: string;
+	back: { href: string; label: string };
+	type?: 'website' | 'article';
+	publishedTime?: Date;
+	noindex?: boolean;
+}
+
+const { title, description, back, type = 'article', publishedTime, noindex } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+
+<Base title={title} description={description} type={type} publishedTime={publishedTime} noindex={noindex}>
+	<article class="article">
+		<header class="article__head container">
+			<a class="article__back label" href={back.href}>
+				<Icon name="arrow-left" size={14} />
+				{back.label}
+			</a>
+			<div class="article__meta" data-reveal><slot name="meta" /></div>
+			<h1 class="h1 article__title" data-reveal style="--d:1">{title}</h1>
+			<p class="lede article__lede" data-reveal style="--d:2">{description}</p>
+			<slot name="header" />
+		</header>
+
+		<div class:list={['container article__body', { 'article__body--solo': !hasAside }]}>
+			{
+				hasAside && (
+					<aside class="article__aside">
+						<slot name="aside" />
+					</aside>
+				)
+			}
+			<div class="prose" data-reveal style="--d:3">
+				<slot />
+			</div>
+		</div>
+
+		{
+			Astro.slots.has('footer') && (
+				<footer class="container article__foot">
+					<slot name="footer" />
+				</footer>
+			)
+		}
+	</article>
+	<slot name="after" />
+</Base>
+
+<style>
+	.article__head {
+		padding-top: clamp(2.5rem, 6vw, 5rem);
+		padding-bottom: clamp(2.5rem, 5vw, 4rem);
+		display: grid;
+		gap: 1.5rem;
+	}
+
+	.article__back {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		justify-self: start;
+		margin-bottom: 1.5rem;
+		transition: color 0.3s;
+	}
+
+	.article__back:hover {
+		color: var(--fg);
+	}
+
+	.article__meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		align-items: center;
+	}
+
+	.article__title {
+		max-width: 18ch;
+	}
+
+	.article__lede {
+		max-width: 58ch;
+	}
+
+	.article__body {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+		gap: 3rem var(--gutter);
+		padding-top: clamp(2.5rem, 5vw, 4rem);
+		padding-bottom: clamp(4rem, 8vw, 7rem);
+		border-top: 1px solid var(--line);
+	}
+
+	.article__aside {
+		align-self: start;
+		position: sticky;
+		top: calc(var(--header-h) + 2rem);
+	}
+
+	.article__body--solo {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	@media (max-width: 960px) {
+		.article__body {
+			grid-template-columns: 1fr;
+		}
+		.article__aside {
+			position: static;
+		}
+	}
+</style>

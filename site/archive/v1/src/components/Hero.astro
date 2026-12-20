@@ -1,0 +1,222 @@
+---
+import { SITE, bookingHref } from '../site.config';
+import AgentTrace from './AgentTrace.astro';
+import Icon from './Icon.astro';
+
+const stats = [
+	{ value: '5', label: 'specialised agents orchestrated in one production research graph' },
+	{ value: '~33%', label: 'lower cosine-similarity loss on KYC face matching' },
+	{ value: '2022', label: 'shipping ML and AI systems to real users since' },
+	{ value: 'Live', label: 'Trybe, my AI-led social platform, in production' },
+];
+---
+
+<section class="hero" aria-labelledby="hero-title">
+	<div class="hero__bg" aria-hidden="true"></div>
+	<div class="container">
+		<div class="hero__meta" data-reveal>
+			{
+				SITE.availability.open && (
+					<span class="chip">
+						<span class="pulse" />
+						{SITE.availability.label}
+					</span>
+				)
+			}
+			<span class="label">{SITE.location}</span>
+		</div>
+
+		<h1 class="display hero__title" id="hero-title" data-reveal style="--d:1">
+			AI systems that <br class="br-md" />hold up in <span class="serif">production.</span>
+		</h1>
+
+		<div class="hero__grid">
+			<div class="hero__copy">
+				<p class="lede" data-reveal style="--d:2">
+					I’m <strong>Will Gabriel</strong>, an AI engineer. I design and ship LLM-powered systems end to end:
+					stateful multi-agent workflows, retrieval and memory layers, recommendation engines, and the
+					streaming backends that serve them.
+				</p>
+				<p class="hero__creds muted" data-reveal style="--d:3">
+					Founder of{' '}
+					<a class="link link--under" href="https://trybe.wiki" target="_blank" rel="noopener">Trybe</a>.
+					Previously Founding AI Engineer at{' '}
+					<a class="link link--under" href="https://solaa.app" target="_blank" rel="noopener">Solaa AI</a>.
+				</p>
+				<div class="hero__cta" data-reveal style="--d:4">
+					<a class="btn btn--solid" href={bookingHref()}>Start a project <Icon name="arrow-up-right" /></a>
+					<a class="btn" href="/work">See the work <Icon name="arrow-right" /></a>
+				</div>
+			</div>
+			<div class="hero__trace" data-reveal style="--d:3">
+				<AgentTrace />
+			</div>
+		</div>
+
+		<dl class="hero__stats">
+			{
+				stats.map((s, i) => (
+					<div class="stat" data-reveal style={`--d:${i + 4}`}>
+						<dt class="sr-only">{s.label}</dt>
+						<dd class="stat__value">{s.value}</dd>
+						<dd class="stat__label">{s.label}</dd>
+					</div>
+				))
+			}
+		</dl>
+	</div>
+</section>
+
+<style>
+	.hero {
+		position: relative;
+		padding-top: clamp(3rem, 8vw, 6.5rem);
+		padding-bottom: clamp(3rem, 6vw, 5rem);
+		overflow: hidden;
+	}
+
+	.hero__bg {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background-image:
+			linear-gradient(var(--line) 1px, transparent 1px),
+			linear-gradient(90deg, var(--line) 1px, transparent 1px);
+		background-size: 72px 72px;
+		background-position: center top;
+		mask-image: radial-gradient(ellipse 80% 70% at 70% 30%, #000 10%, transparent 70%);
+		-webkit-mask-image: radial-gradient(ellipse 80% 70% at 70% 30%, #000 10%, transparent 70%);
+		opacity: 0.55;
+	}
+
+	.hero__bg::after {
+		content: '';
+		position: absolute;
+		width: 70vw;
+		height: 70vw;
+		right: -20vw;
+		top: -30vw;
+		border-radius: 50%;
+		background: radial-gradient(circle, color-mix(in oklab, var(--fg) 10%, transparent), transparent 60%);
+	}
+
+	.hero__meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: clamp(2rem, 5vw, 3.5rem);
+	}
+
+	.hero__title {
+		max-width: 13ch;
+	}
+
+	.hero__title .serif {
+		letter-spacing: -0.035em;
+		padding-right: 0.05em;
+	}
+
+	.br-md {
+		display: none;
+	}
+
+	@media (min-width: 900px) {
+		.br-md {
+			display: inline;
+		}
+		.hero__title {
+			max-width: none;
+		}
+	}
+
+	.hero__grid {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		gap: 3rem var(--gutter);
+		margin-top: clamp(2.5rem, 6vw, 4.5rem);
+		align-items: start;
+	}
+
+	.hero__copy {
+		grid-column: 1 / span 5;
+		display: grid;
+		gap: 1.4rem;
+		padding-top: 0.5rem;
+	}
+
+	.hero__copy strong {
+		color: var(--fg);
+		font-weight: 550;
+	}
+
+	.hero__creds {
+		max-width: 44ch;
+	}
+
+	.hero__cta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 0.75rem;
+	}
+
+	.hero__trace {
+		grid-column: 7 / -1;
+	}
+
+	@media (max-width: 1000px) {
+		.hero__copy,
+		.hero__trace {
+			grid-column: 1 / -1;
+		}
+	}
+
+	.hero__stats {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		margin-top: clamp(4rem, 8vw, 6rem);
+		border-top: 1px solid var(--line);
+	}
+
+	.stat {
+		padding: 1.6rem 1.5rem 0 0;
+		display: grid;
+		gap: 0.6rem;
+		align-content: start;
+	}
+
+	.stat + .stat {
+		padding-left: 1.5rem;
+		border-left: 1px solid var(--line);
+	}
+
+	.stat__value {
+		font-size: var(--step-3);
+		font-weight: 500;
+		letter-spacing: -0.05em;
+		line-height: 1;
+	}
+
+	.stat__label {
+		font-size: 0.85rem;
+		color: var(--fg-2);
+		max-width: 26ch;
+		line-height: 1.45;
+	}
+
+	@media (max-width: 800px) {
+		.hero__stats {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.stat + .stat:nth-child(odd) {
+			padding-left: 0;
+			border-left: 0;
+		}
+		.stat:nth-child(n + 3) {
+			border-top: 1px solid var(--line);
+			margin-top: 1.6rem;
+		}
+	}
+</style>

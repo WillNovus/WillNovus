@@ -1,0 +1,94 @@
+---
+/**
+ * Section header: an index, a label and a hairline that draws itself across the sheet,
+ * meeting the page frame at two registration marks. Then the serif title.
+ */
+interface Props {
+	index: string;
+	label: string;
+	/** id for the h2, so the section can point aria-labelledby at it */
+	id?: string;
+	/** optional mono note at the right end of the rule */
+	aside?: string;
+	/** a visually hidden h2 for sections whose copy has no heading */
+	srTitle?: string;
+}
+
+const { index, label, id, aside, srTitle } = Astro.props;
+const hasTitle = Astro.slots.has('title');
+---
+
+<header class="shead">
+	<div class="shead__rule" data-draw>
+		<span class="reg shead__reg shead__reg--l" aria-hidden="true"></span>
+		<span class="shead__index mono">{index}</span>
+		<span class="label shead__label">{label}</span>
+		<span class="shead__line draw-x" style="--base: 150ms" aria-hidden="true"></span>
+		{aside && <span class="label shead__aside">{aside}</span>}
+		<span class="reg shead__reg shead__reg--r" aria-hidden="true"></span>
+	</div>
+	{
+		hasTitle ? (
+			<h2 class="shead__title" id={id} data-reveal style="--d: 1">
+				<slot name="title" />
+			</h2>
+		) : (
+			srTitle && (
+				<h2 class="sr-only" id={id}>
+					{srTitle}
+				</h2>
+			)
+		)
+	}
+</header>
+
+<style>
+	.shead {
+		margin-bottom: clamp(3rem, 6vw, 5rem);
+	}
+
+	.shead__rule {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+	}
+
+	.shead__index {
+		font-size: 0.8125rem;
+		font-weight: 500;
+		color: var(--fg);
+		letter-spacing: 0.02em;
+	}
+
+	.shead__line {
+		flex: 1;
+		height: 1px;
+		background: var(--line-2);
+	}
+
+	/* Registration marks sit on the page frame, half a gutter outside the content. */
+	.shead__reg {
+		top: 50%;
+	}
+
+	.shead__reg--l {
+		left: calc(-1 * var(--frame-inset));
+	}
+
+	.shead__reg--r {
+		left: calc(100% + var(--frame-inset));
+	}
+
+	.shead__title {
+		margin-top: clamp(1.75rem, 3.5vw, 2.75rem);
+		font-size: var(--t-h2);
+		line-height: 0.98;
+		letter-spacing: -0.018em;
+		max-width: 16ch;
+	}
+
+	.shead__title :global(em) {
+		color: var(--fg);
+	}
+</style>

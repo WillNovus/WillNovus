@@ -1,0 +1,241 @@
+---
+import Icon from '../components/Icon.astro';
+import Reticle from '../components/Reticle.astro';
+import Sky from '../components/Sky.astro';
+---
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+	<div class="hero__atmos" aria-hidden="true"></div>
+	<Sky variant="hero" />
+	<!-- The réseau: the measuring grid exposed onto astronomical glass plates. Here it is also the
+	     page's 12-column grid, so the sky is ruled by the same lines that set the type. -->
+	<div class="hero__reseau" aria-hidden="true"></div>
+	<Reticle class="hero__reticle" />
+
+	<div class="container hero__inner">
+		<h1 class="hero__name" id="hero-title" data-sky-clear>Will Gabriel</h1>
+
+		<div class="hero__body">
+			<p class="hero__tagline" data-sky-clear>AI engineer, <em>trained as a chemist.</em></p>
+			<p class="hero__lede" data-sky-clear>
+				I build production multi-agent systems. Most recently, a research platform that turns a question into a cited
+				literature review for about <span class="metric">$0.35</span>, <span class="metric">2.8×</span> faster than where
+				it started. Next, I’m pointing that work at chemistry, materials, and energy.
+			</p>
+			<div class="hero__cta" data-sky-clear>
+				<a class="btn btn--primary" href="#work">See the work <Icon name="arrow-down" /></a>
+				<a class="btn" href="#contact">Get in touch <Icon name="arrow-right" /></a>
+			</div>
+		</div>
+	</div>
+
+	<div class="hero__horizon" aria-hidden="true">
+		<span class="reg hero__horizon-reg hero__horizon-reg--l"></span>
+		<span class="reg hero__horizon-reg hero__horizon-reg--r"></span>
+	</div>
+</section>
+
+<style>
+	.hero {
+		--frame-w: min(100% - var(--gutter), var(--container) + var(--gutter));
+		--pitch: calc(min(100vw - var(--gutter), var(--container) + var(--gutter)) / 12);
+		position: relative;
+		min-height: max(40rem, 100svh);
+		overflow: hidden;
+		isolation: isolate;
+	}
+
+	/* Night air: darker overhead, a faint slate haze toward the horizon. */
+	.hero__atmos {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background:
+			radial-gradient(70% 55% at 68% 108%, rgb(130 149 168 / 0.13), transparent 70%),
+			linear-gradient(to bottom, #0d0f13 0%, var(--bg) 55%);
+	}
+
+	.hero__reseau {
+		position: absolute;
+		inset: 0;
+		left: 50%;
+		width: var(--frame-w);
+		transform: translateX(-50%);
+		pointer-events: none;
+		background-image:
+			linear-gradient(to right, rgb(217 213 202 / 0.065) 1px, transparent 1px),
+			linear-gradient(to bottom, rgb(217 213 202 / 0.065) 1px, transparent 1px),
+			linear-gradient(to right, rgb(217 213 202 / 0.03) 1px, transparent 1px),
+			linear-gradient(to bottom, rgb(217 213 202 / 0.03) 1px, transparent 1px);
+		background-size:
+			calc(100% / 12) var(--pitch),
+			calc(100% / 12) var(--pitch),
+			calc(100% / 24) calc(var(--pitch) / 2),
+			calc(100% / 24) calc(var(--pitch) / 2);
+		background-position: 0 calc(var(--header-h) - 1px);
+		-webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 58%, transparent 96%);
+		mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 58%, transparent 96%);
+	}
+
+	/*
+	 * Centred at 70% of the sheet, but never so far right that its bearings cross the frame:
+	 * the labels reach 0.484 of the reticle's width from its centre.
+	 */
+	.hero :global(.hero__reticle) {
+		--rw: min(60vw, 86svh, 800px);
+		--frame-right: calc(50% + min(50% - var(--gutter) / 2, var(--container) / 2 + var(--gutter) / 2));
+		position: absolute;
+		z-index: 1;
+		top: 50%;
+		left: min(70%, calc(var(--frame-right) - 0.484 * var(--rw) - 8px));
+		width: var(--rw);
+		translate: -50% -47%;
+	}
+
+	.hero__inner {
+		position: relative;
+		z-index: 2;
+		display: grid;
+		grid-template-rows: auto 1fr auto;
+		min-height: max(40rem, 100svh);
+		padding-top: calc(var(--header-h) + clamp(2.5rem, 9svh, 6.5rem));
+		padding-bottom: clamp(3.25rem, 9svh, 6rem);
+	}
+
+	.hero__name {
+		grid-row: 1;
+		font-size: var(--t-display);
+		line-height: 0.86;
+		letter-spacing: -0.028em;
+		color: var(--fg);
+	}
+
+	.hero__body {
+		grid-row: 3;
+		max-width: 35rem;
+	}
+
+	.hero__tagline {
+		font-family: var(--font-serif);
+		font-size: clamp(1.6rem, 1.2rem + 1.3vw, 2.35rem);
+		line-height: 1.1;
+		color: var(--fg);
+	}
+
+	.hero__lede {
+		margin-top: 1.1rem;
+		font-size: var(--t-lead);
+		line-height: 1.6;
+		color: var(--fg-body);
+		max-width: 52ch;
+	}
+
+	.hero__cta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 2rem;
+	}
+
+	/* The horizon: a hairline across the sheet, registered to the frame. */
+	.hero__horizon {
+		position: absolute;
+		left: 50%;
+		bottom: 0;
+		width: var(--frame-w);
+		height: 1px;
+		transform: translateX(-50%);
+		background: var(--line-2);
+		z-index: 2;
+	}
+
+	.hero__horizon-reg--l {
+		left: 0;
+		top: 0;
+	}
+
+	.hero__horizon-reg--r {
+		left: 100%;
+		top: 0;
+	}
+
+	/* Entrance */
+	@keyframes hero-rise {
+		from {
+			opacity: 0;
+			transform: translateY(16px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	:global(.js) .hero__name,
+	:global(.js) .hero__tagline,
+	:global(.js) .hero__lede,
+	:global(.js) .hero__cta {
+		animation: hero-rise 1.5s var(--ease) both;
+	}
+
+	:global(.js) .hero__name {
+		animation-delay: 0.15s;
+	}
+
+	:global(.js) .hero__tagline {
+		animation-delay: 0.45s;
+	}
+
+	:global(.js) .hero__lede {
+		animation-delay: 0.6s;
+	}
+
+	:global(.js) .hero__cta {
+		animation-delay: 0.75s;
+	}
+
+	/* Tablets: a smaller instrument, set back, beside a narrower column of text. */
+	@media (max-width: 1024px) {
+		.hero :global(.hero__reticle) {
+			--rw: min(80vw, 76svh, 560px);
+			top: 44%;
+			left: min(70%, calc(var(--frame-right) - 0.43 * var(--rw) - 12px));
+			opacity: 0.6;
+		}
+
+		.hero :global(.reticle__labels) {
+			display: none;
+		}
+
+		.hero__body {
+			max-width: 27rem;
+		}
+	}
+
+	@media (max-width: 760px) {
+		.hero :global(.hero__reticle) {
+			left: 62%;
+			top: 31%;
+			width: 120vw;
+			opacity: 0.55;
+		}
+
+		/* A coarser réseau: majors every two columns, minors every column. */
+		.hero__reseau {
+			background-size:
+				calc(100% / 6) calc(var(--pitch) * 2),
+				calc(100% / 6) calc(var(--pitch) * 2),
+				calc(100% / 12) var(--pitch),
+				calc(100% / 12) var(--pitch);
+		}
+
+		.hero__inner {
+			padding-top: calc(var(--header-h) + 3.5rem);
+		}
+
+		/* Large enough that the name breaks onto two lines on its own: Will / Gabriel. */
+		.hero__name {
+			font-size: clamp(4.2rem, 21vw, 6.25rem);
+		}
+	}
+</style>

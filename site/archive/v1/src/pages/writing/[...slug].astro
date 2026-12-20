@@ -1,0 +1,43 @@
+---
+import { type CollectionEntry, render } from 'astro:content';
+import FormattedDate from '../../components/FormattedDate.astro';
+import Contact from '../../components/Contact.astro';
+import Article from '../../layouts/Article.astro';
+import { posts, readingTime } from '../../lib/content';
+
+export async function getStaticPaths() {
+	return (await posts()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+type Props = { entry: CollectionEntry<'writing'> };
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<Article
+	title={d.title}
+	description={d.description}
+	back={{ href: '/writing', label: 'All writing' }}
+	publishedTime={d.pubDate}
+	noindex={d.draft}
+>
+	<Fragment slot="meta">
+		<span class="chip"><FormattedDate date={d.pubDate} /></span>
+		<span class="chip">{readingTime(entry.body)} min read</span>
+		{d.tags.map((t) => <span class="chip">{t}</span>)}
+		{d.draft && <span class="draft-badge">Draft · hidden in production</span>}
+	</Fragment>
+
+	<Content />
+
+	{
+		d.updatedDate && (
+			<p class="label">
+				Updated <FormattedDate date={d.updatedDate} />
+			</p>
+		)
+	}
+
+	<Contact slot="after" index="→" />
+</Article>

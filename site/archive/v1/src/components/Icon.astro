@@ -1,0 +1,43 @@
+---
+interface Props {
+	name: 'arrow-up-right' | 'arrow-right' | 'arrow-left' | 'theme' | 'menu' | 'close' | 'rss';
+	size?: number;
+	class?: string;
+}
+const { name, size = 16, class: className } = Astro.props;
+---
+
+<svg
+	class={className}
+	width={size}
+	height={size}
+	viewBox="0 0 24 24"
+	fill="none"
+	stroke="currentColor"
+	stroke-width="1.6"
+	stroke-linecap="round"
+	stroke-linejoin="round"
+	aria-hidden="true"
+>
+	{name === 'arrow-up-right' && <path d="M7 17 17 7M8 7h9v9" />}
+	{name === 'arrow-right' && <path d="M4 12h16m-6-6 6 6-6 6" />}
+	{name === 'arrow-left' && <path d="M20 12H4m6 6-6-6 6-6" />}
+	{
+		name === 'theme' && (
+			<>
+				<circle cx="12" cy="12" r="8.5" />
+				<path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none" />
+			</>
+		)
+	}
+	{name === 'menu' && <path d="M4 8h16M4 16h16" />}
+	{name === 'close' && <path d="M6 6l12 12M18 6 6 18" />}
+	{
+		name === 'rss' && (
+			<>
+				<path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14" />
+				<circle cx="6" cy="18" r="1" fill="currentColor" />
+			</>
+		)
+	}
+</svg>

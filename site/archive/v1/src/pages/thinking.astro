@@ -1,0 +1,169 @@
+---
+import { render } from 'astro:content';
+import Empty from '../components/Empty.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Base from '../layouts/Base.astro';
+import { frontiers, problems } from '../lib/content';
+
+const f = await Promise.all((await frontiers()).map(async (e) => ({ e, Content: (await render(e)).Content })));
+const p = await Promise.all((await problems()).map(async (e) => ({ e, Content: (await render(e)).Content })));
+const statusLabel = { exploring: 'Exploring', building: 'Building', 'seeking-collaborators': 'Seeking collaborators' } as const;
+---
+
+<Base
+	title="Thinking"
+	description="Where I think applied AI research is heading, and the problems I want to spend the next decade on."
+>
+	<section class="page-head container">
+		<p class="label" data-reveal>Thinking</p>
+		<h1 class="display" data-reveal style="--d:1">Frontiers & <br /><span class="serif">open problems.</span></h1>
+		<p class="lede" data-reveal style="--d:2">
+			Positions I hold loosely and update often: what I’m bullish on, sceptical of, and building toward.
+		</p>
+	</section>
+
+	<section class="section">
+		<div class="container">
+			<SectionHead index="A" label="Research frontiers">
+				<Fragment slot="title">What I’m <span class="serif">watching.</span></Fragment>
+			</SectionHead>
+			{
+				f.length > 0 ? (
+					<ol role="list" class="cards">
+						{f.map(({ e, Content }) => (
+							<li class="card spot" data-reveal>
+								<div class="card__top">
+									<span class="chip chip--solid">{e.data.stance}</span>
+									<span class="label">
+										Updated <FormattedDate date={e.data.updated} />
+									</span>
+									{e.data.draft && <span class="draft-badge">Draft</span>}
+								</div>
+								<h3 class="card__title">{e.data.title}</h3>
+								<p class="card__take serif">“{e.data.take}”</p>
+								<div class="prose card__body">
+									<Content />
+								</div>
+							</li>
+						))}
+					</ol>
+				) : (
+					<Empty title="Positions loading." hint="Takes on agents, memory, evals and reasoning models are being written up." />
+				)
+			}
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container">
+			<SectionHead index="B" label="Problems I want to solve">
+				<Fragment slot="title">What I want to <span class="serif">fix.</span></Fragment>
+				<p slot="aside">If you’re working on any of these, I’d like to hear from you.</p>
+			</SectionHead>
+			{
+				p.length > 0 ? (
+					<ol role="list" class="problems">
+						{p.map(({ e, Content }, i) => (
+							<li class="problem" data-reveal>
+								<span class="problem__num serif">{String(i + 1).padStart(2, '0')}</span>
+								<div class="problem__main">
+									<div class="card__top">
+										<span class="chip">{statusLabel[e.data.status]}</span>
+										{e.data.draft && <span class="draft-badge">Draft</span>}
+									</div>
+									<h3 class="card__title">{e.data.title}</h3>
+									<p class="muted">{e.data.summary}</p>
+									<div class="prose card__body">
+										<Content />
+									</div>
+								</div>
+							</li>
+						))}
+					</ol>
+				) : (
+					<Empty title="The list is being written." hint="Problems worth a decade of work, coming soon." />
+				)
+			}
+		</div>
+	</section>
+</Base>
+
+<style>
+	.page-head {
+		display: grid;
+		gap: 1.75rem;
+		padding-top: clamp(3rem, 8vw, 6rem);
+		padding-bottom: clamp(3rem, 6vw, 5rem);
+	}
+
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	@media (max-width: 860px) {
+		.cards {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.card {
+		display: grid;
+		gap: 1rem;
+		align-content: start;
+		padding: clamp(1.5rem, 3vw, 2.25rem);
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+	}
+
+	.card__top {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		align-items: center;
+	}
+
+	.card__title {
+		font-size: var(--step-2);
+		letter-spacing: -0.04em;
+	}
+
+	.card__take {
+		font-size: var(--step-1);
+		line-height: 1.3;
+	}
+
+	.card__body {
+		font-size: 0.98rem;
+	}
+
+	.problems {
+		border-top: 1px solid var(--line);
+	}
+
+	.problem {
+		display: grid;
+		grid-template-columns: 6rem minmax(0, 1fr);
+		gap: 1.5rem;
+		padding-block: 2.25rem;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.problem__num {
+		font-size: var(--step-4);
+		line-height: 0.9;
+	}
+
+	.problem__main {
+		display: grid;
+		gap: 0.9rem;
+	}
+
+	@media (max-width: 640px) {
+		.problem {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
