@@ -1,0 +1,46 @@
+# Render Blueprint for Will Gabriel's site (ai.willnovus.com).
+# Spec: https://render.com/docs/blueprint-spec
+#
+# Deploys the `website` branch. Render dashboard → New → Blueprint → pick this repo and the
+# `website` branch. Then add a CNAME record:  ai  →  willnovus-ai.onrender.com
+services:
+  - type: web
+    runtime: static
+    name: willnovus-ai
+    branch: website
+    # The site lives in ./site. Pushes that don't touch it don't trigger a build.
+    rootDir: site
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: SITE_URL
+        value: https://ai.willnovus.com
+    domains:
+      - ai.willnovus.com
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=()
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000
+      # Astro fingerprints everything in /_astro, so it can be cached forever.
+      - path: /_astro/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    routes:
+      # Friendly aliases. The planned blog will live at /blog itself, so it needs none.
+      - type: redirect
+        source: /contact
+        destination: /#contact
