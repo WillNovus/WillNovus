@@ -39,6 +39,7 @@ site/
    ├─ sections/            ← Hero, Intro, Work, About, Research, Contact
    ├─ components/          ← Header, Footer, Sky (star field), Reticle, Plate, SectionHead, …
    │  └─ figures/          ← Figs. 1–7: Molecule, ResearchTime, AgentMesh, VerificationError, ResearchFigure
+   ├─ lib/                 ← chess board: Chess.com lookup, replay, saved game
    ├─ layouts/Base.astro   ← page shell, reveal and copy-to-clipboard scripts
    ├─ assets/              ← graded photos (Astro makes AVIF/WebP sizes at build)
    └─ styles/global.css    ← tokens, type scale, plates, motion utilities
@@ -49,6 +50,7 @@ site/
 - **Contact details:** the email address and WhatsApp number live in `src/site.config.ts`. The Contact section and the footer read them from there.
 - **Copy** lives in the section files under `src/sections/`. Project bullets and tags are in the `projects` array at the top of `Work.astro`; research repos are in `Research.astro`.
 - **FIDE rating:** set `fideRating` in `src/site.config.ts`. While it is empty the Chess note says "FIDE-rated player" without a number.
+- **Chess board:** it replays the latest win of `CHESS_USERNAME` (in `src/site.config.ts`). The visitor's browser asks Chess.com's public API as the board nears the viewport and keeps the answer for 30 minutes. If Chess.com doesn't respond, the saved win in `src/lib/chess-fallback.ts` stays on the board.
 - **Photos:** replace `photos/portrait.jpeg` or `photos/workbench.jpeg`, run `npm run photos`, then rebuild.
 - **Brass** is reserved for the key numbers (2.8×, $0.35, 33%) and the motto. Use the `.metric` class only for those. Other numbers use `.num`.
 - **Stars behind text:** add `data-sky-clear` to any text placed over a star field, and the sky fades out around it.

@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import portrait from '../assets/portrait.jpg';
+import ChessGame from '../components/ChessGame.astro';
 import Icon from '../components/Icon.astro';
 import SectionHead from '../components/SectionHead.astro';
 import { SITE } from '../site.config';
@@ -183,6 +184,8 @@ const rating = SITE.fideRating ? ` (${SITE.fideRating})` : '';
 					<p>I follow robotics, world models, autonomous systems, and quantum computing closely.</p>
 				</li>
 			</ul>
+
+			<ChessGame />
 		</div>
 	</div>
 </section>

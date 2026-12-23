@@ -1,0 +1,583 @@
+---
+/**
+ * Will's latest win on Chess.com, replayed move by move. The build renders a saved win; the browser
+ * swaps in the live one as the board nears the viewport. Unnumbered, because it isn't a figure of
+ * the work.
+ */
+import { Chess } from 'chess.js';
+import { buildFrames, place, summary } from '../lib/chess';
+import { fallbackGame as game } from '../lib/chess-fallback';
+import { SITE } from '../site.config';
+import Icon from './Icon.astro';
+
+const chess = new Chess();
+chess.loadPgn(game.pgn);
+const moves = chess.history({ verbose: true });
+const frames = buildFrames(moves);
+const final = frames[frames.length - 1];
+const last = moves[moves.length - 1];
+
+const at = (square: string) => {
+	const { x, y } = place(square, game.side);
+	return `--x:${x};--y:${y}`;
+};
+const [top, bottom] = game.side === 'w' ? (['black', 'white'] as const) : (['white', 'black'] as const);
+
+const controls = [
+	{ act: 'first', label: 'Go to the start', d: 'M6 5v14M18 5l-8 7 8 7' },
+	{ act: 'prev', label: 'Previous move', d: 'm15 5-8 7 8 7' },
+	{ act: 'play', label: 'Play', d: 'M8 5v14l11-7z' },
+	{ act: 'next', label: 'Next move', d: 'm9 5 8 7-8 7' },
+	{ act: 'last', label: 'Go to the end', d: 'M18 5v14M6 5l8 7-8 7' },
+];
+---
+
+<figure class="plate chess" data-chess={SITE.chessUsername} data-draw>
+	<svg width="0" height="0" class="chess__defs" aria-hidden="true">
+		<symbol id="pc-p" viewBox="0 0 40 40">
+			<path d="M17.4 18h5.2L26 30H14z"></path><circle cx="20" cy="13.5" r="5"></circle><path d="M11.5 30h17v4h-17z"></path>
+		</symbol>
+		<symbol id="pc-r" viewBox="0 0 40 40">
+			<path d="M14 16h12l1.5 14h-15z"></path><path d="M11 8h4v3h3V8h4v3h3V8h4v8H11z"></path><path d="M10 30h20v4H10z"></path>
+		</symbol>
+		<symbol id="pc-n" viewBox="0 0 40 40">
+			<path d="M13.5 30c0-6 5.5-7.5 6-12.5L14 21l-4-2.5L15 10l.5-4.5L20 8.5c7.5 1.5 10 9 8 21.5z"></path><path d="M18 12.5v.6"></path><path d="M10 30h20v4H10z"></path>
+		</symbol>
+		<symbol id="pc-b" viewBox="0 0 40 40">
+			<path d="M16 22h8l2.5 8h-13z"></path><path d="M20 9c5.5 4 7 8.5 4 13h-8c-3-4.5-1.5-9 4-13z"></path><circle cx="20" cy="7" r="2"></circle><path d="M20 13v5M17.5 15.5h5"></path><path d="M10 30h20v4H10z"></path>
+		</symbol>
+		<symbol id="pc-q" viewBox="0 0 40 40">
+			<path d="M13 25h14l1 5H12z"></path><path d="m9 11 5.5 6L16 8l4 8 4-8 1.5 9L31 11l-4 14H13z"></path><path d="M10 30h20v4H10z"></path>
+		</symbol>
+		<symbol id="pc-k" viewBox="0 0 40 40">
+			<path d="M18.5 2.5h3v3h3v3h-3v5h-3v-5h-3v-3h3z"></path><path d="M13 25h14l1 5H12z"></path><path d="M20 13c4-4 11-1.5 9 4.5L27 25H13l-2-7.5c-2-6 5-8.5 9-4.5z"></path><path d="M10 30h20v4H10z"></path>
+		</symbol>
+	</svg>
+
+	<div class="plate__head">
+		<span class="label chess__source">Chess.com</span>
+		<span class="label" data-chess-title>From the archive</span>
+	</div>
+
+	<div class="chess__grid">
+		<div class="chess__play">
+			<p class="chess__player" data-chess-player="top">
+				<span class="chess__chip" data-side={top}></span>
+				<span class="chess__name" data-name>{game[top].name}</span>
+				<span class="num" data-rating>{game[top].rating}</span>
+			</p>
+			<div class="chess__board" role="img" aria-label={`Final position, after ${last.san}`} data-chess-board>
+				<span class="chess__mark" style={at(last.from)} data-mark="from"></span>
+				<span class="chess__mark" style={at(last.to)} data-mark="to"></span>
+				{
+					final.map((p) => (
+						<svg
+							class:list={['chess__piece', `is-${p.kind[0]}`, { 'is-taken': !p.square }]}
+							style={at(p.square ?? 'a1')}
+							data-piece={p.id}
+						>
+							<use href={`#pc-${p.kind[1]}`} />
+						</svg>
+					))
+				}
+			</div>
+			<p class="chess__player" data-chess-player="bottom">
+				<span class="chess__chip" data-side={bottom}></span>
+				<span class="chess__name" data-name>{game[bottom].name}</span>
+				<span class="num" data-rating>{game[bottom].rating}</span>
+			</p>
+		</div>
+
+		<div class="chess__side">
+			<p class="chess__summary" data-chess-summary>{summary(game)}</p>
+
+			<ol class="chess__moves" aria-label="Moves" tabindex="0" data-chess-moves>
+				{
+					moves.map((m, i) => (
+						<li data-n={i % 2 === 0 ? i / 2 + 1 : undefined}>
+							<button type="button" data-ply={i + 1} aria-current={i === moves.length - 1 ? 'step' : undefined} disabled>
+								{m.san}
+							</button>
+						</li>
+					))
+				}
+			</ol>
+
+			<div class="chess__controls" role="group" aria-label="Replay">
+				{
+					controls.map((c) => (
+						<button type="button" data-act={c.act} aria-label={c.label} disabled>
+							<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+								<path d={c.d} />
+							</svg>
+						</button>
+					))
+				}
+			</div>
+			<p class="sr-only" aria-live="polite" data-chess-status></p>
+
+			<dl class="chess__ratings" data-chess-ratings hidden>
+				{
+					['bullet', 'blitz', 'rapid'].map((k) => (
+						<div data-rating-for={k}>
+							<dt class="label">{k}</dt>
+							<dd class="num" />
+						</div>
+					))
+				}
+			</dl>
+
+			<a class="meta-link chess__link" href={game.url} target="_blank" rel="noopener" data-chess-link>
+				View the game <Icon name="arrow-up-right" size={12} />
+				<span class="sr-only">(opens in a new tab)</span>
+			</a>
+		</div>
+	</div>
+</figure>
+
+<script>
+	import { buildFrames, loadLive, place, summary, type Game, type Piece, type Ratings } from '../lib/chess';
+	import { fallbackGame } from '../lib/chess-fallback';
+
+	const STEP = 850;
+	const PLAY = 'M8 5v14l11-7z';
+	const PAUSE = 'M8 5v14M16 5v14';
+
+	async function start(root: HTMLElement) {
+		const $ = <T extends Element = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+		const board = $('[data-chess-board]');
+		const list = $('[data-chess-moves]');
+		const status = $('[data-chess-status]');
+		const playButton = $<HTMLButtonElement>('[data-act="play"]');
+		const pieces = new Map(
+			[...board.querySelectorAll<SVGSVGElement>('[data-piece]')].map((el) => [Number(el.dataset.piece), el]),
+		);
+
+		let game: Game = fallbackGame;
+		let frames: Piece[][] = [];
+		let steps: { san: string; from: string; to: string }[] = [];
+		let ply = 0;
+		let timer: number | undefined;
+
+		const put = (el: HTMLElement | SVGElement, square: string) => {
+			const { x, y } = place(square, game.side);
+			el.style.setProperty('--x', String(x));
+			el.style.setProperty('--y', String(y));
+		};
+
+		function describe() {
+			if (ply === 0) return 'Starting position';
+			const move = `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '…'} ${steps[ply - 1].san}`;
+			return ply === steps.length ? `Final position, after ${move}` : `Position after ${move}`;
+		}
+
+		function show(next: number) {
+			ply = Math.max(0, Math.min(steps.length, next));
+			for (const piece of frames[ply]) {
+				const el = pieces.get(piece.id);
+				if (!el) continue;
+				el.classList.toggle('is-taken', !piece.square);
+				if (piece.square) put(el, piece.square);
+				el.querySelector('use')?.setAttribute('href', `#pc-${piece.kind[1]}`);
+			}
+			const move = steps[ply - 1];
+			for (const mark of board.querySelectorAll<HTMLElement>('[data-mark]')) {
+				mark.hidden = !move;
+				if (move) put(mark, mark.dataset.mark === 'from' ? move.from : move.to);
+			}
+			board.setAttribute('aria-label', describe());
+
+			list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+			const current = list.querySelector<HTMLElement>(`[data-ply="${ply}"]`);
+			current?.setAttribute('aria-current', 'step');
+			// Scroll the list only, never the page.
+			if (current) {
+				const box = list.getBoundingClientRect();
+				const item = current.getBoundingClientRect();
+				if (item.top < box.top) list.scrollTop -= box.top - item.top + 8;
+				else if (item.bottom > box.bottom) list.scrollTop += item.bottom - box.bottom + 8;
+			} else {
+				list.scrollTop = 0;
+			}
+		}
+
+		function pause() {
+			clearInterval(timer);
+			timer = undefined;
+			playButton.setAttribute('aria-label', 'Play');
+			playButton.querySelector('path')?.setAttribute('d', PLAY);
+		}
+
+		function play() {
+			pause();
+			if (ply === steps.length) show(0);
+			playButton.setAttribute('aria-label', 'Pause');
+			playButton.querySelector('path')?.setAttribute('d', PAUSE);
+			timer = window.setInterval(() => {
+				show(ply + 1);
+				if (ply === steps.length) pause();
+			}, STEP);
+		}
+
+		/** A step the visitor asked for: stops playback and is announced. */
+		function go(next: number) {
+			pause();
+			show(next);
+			status.textContent = describe();
+		}
+
+		const { Chess } = await import('chess.js');
+
+		function load(candidate: Game) {
+			const chess = new Chess();
+			chess.loadPgn(candidate.pgn);
+			const moves = chess.history({ verbose: true });
+			if (!moves.length) throw new Error('No moves in this game');
+			frames = buildFrames(moves);
+			steps = moves.map(({ san, from, to }) => ({ san, from, to }));
+			game = candidate;
+
+			const order = game.side === 'w' ? (['black', 'white'] as const) : (['white', 'black'] as const);
+			(['top', 'bottom'] as const).forEach((edge, i) => {
+				const row = $(`[data-chess-player="${edge}"]`);
+				const player = game[order[i]];
+				row.querySelector<HTMLElement>('[data-side]')!.dataset.side = order[i];
+				row.querySelector('[data-name]')!.textContent = player.name;
+				row.querySelector('[data-rating]')!.textContent = String(player.rating);
+			});
+			$('[data-chess-title]').textContent = game === fallbackGame ? 'From the archive' : 'Latest win';
+			$('[data-chess-summary]').textContent = summary(game);
+			if (game.url.startsWith('https://www.chess.com/')) $<HTMLAnchorElement>('[data-chess-link]').href = game.url;
+
+			list.replaceChildren(
+				...steps.map(({ san }, i) => {
+					const item = document.createElement('li');
+					if (i % 2 === 0) item.dataset.n = String(i / 2 + 1);
+					const button = document.createElement('button');
+					button.type = 'button';
+					button.dataset.ply = String(i + 1);
+					button.textContent = san;
+					item.append(button);
+					return item;
+				}),
+			);
+			show(steps.length);
+		}
+
+		function showRatings(ratings: Ratings) {
+			let any = false;
+			for (const el of root.querySelectorAll<HTMLElement>('[data-rating-for]')) {
+				const value = ratings[el.dataset.ratingFor as keyof Ratings];
+				el.hidden = !value;
+				if (value) {
+					el.querySelector('dd')!.textContent = String(value);
+					any = true;
+				}
+			}
+			$('[data-chess-ratings]').hidden = !any;
+		}
+
+		const live = await loadLive(root.dataset.chess!);
+		if (live.ratings) showRatings(live.ratings);
+		try {
+			load(live.game ?? fallbackGame);
+		} catch {
+			load(fallbackGame);
+		}
+
+		const actions: Record<string, () => void> = {
+			first: () => go(0),
+			prev: () => go(ply - 1),
+			play: () => (timer === undefined ? play() : pause()),
+			next: () => go(ply + 1),
+			last: () => go(steps.length),
+		};
+		let touched = false;
+		root.addEventListener('click', (event) => {
+			const button = (event.target as Element).closest<HTMLButtonElement>('button');
+			if (!button) return;
+			touched = true;
+			if (button.dataset.act) actions[button.dataset.act]();
+			else if (button.dataset.ply) go(Number(button.dataset.ply));
+		});
+		root.addEventListener('keydown', (event) => {
+			const act = { ArrowLeft: 'prev', ArrowRight: 'next' }[event.key];
+			if (!act || event.altKey || event.ctrlKey || event.metaKey) return;
+			event.preventDefault();
+			touched = true;
+			actions[act]();
+		});
+		root.querySelectorAll<HTMLButtonElement>('[data-act]').forEach((button) => (button.disabled = false));
+
+		// Play once when the board is in view, unless the visitor prefers less motion or got there first.
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const inView = new IntersectionObserver(
+			([entry]) => {
+				if (!entry.isIntersecting) return;
+				inView.disconnect();
+				if (!touched) play();
+			},
+			{ threshold: 0.6 },
+		);
+		inView.observe(board);
+	}
+
+	// Nothing is fetched until the board is about a screen away.
+	const near = new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				if (!entry.isIntersecting) continue;
+				near.unobserve(entry.target);
+				start(entry.target as HTMLElement).catch(() => {
+					// The board keeps the position rendered at build time.
+				});
+			}
+		},
+		{ rootMargin: '800px 0px' },
+	);
+	document.querySelectorAll('[data-chess]').forEach((el) => near.observe(el));
+</script>
+
+<style>
+	.chess {
+		margin-top: clamp(3rem, 6vw, 4.5rem);
+	}
+
+	.chess__defs {
+		position: absolute;
+	}
+
+	.chess__source {
+		color: var(--fg);
+	}
+
+	.chess__grid {
+		display: grid;
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		gap: clamp(1.5rem, 4vw, 3.5rem);
+	}
+
+	.chess__play {
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.chess__player {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		font-size: var(--t-small);
+		line-height: 1.3;
+	}
+
+	.chess__name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--fg);
+	}
+
+	.chess__player .num {
+		margin-left: auto;
+		color: var(--fg-2);
+	}
+
+	.chess__chip {
+		flex: none;
+		width: 0.7rem;
+		height: 0.7rem;
+		border: 1px solid var(--fg-2);
+	}
+
+	.chess__chip[data-side='white'] {
+		background: var(--fg);
+	}
+
+	/* Light squares are Slate over Graphite, so both sets of pieces stand clear of them. */
+	.chess__board {
+		--light: #56616f;
+		--dark: #2b323e;
+		position: relative;
+		overflow: hidden;
+		aspect-ratio: 1;
+		background: repeating-conic-gradient(var(--dark) 0 25%, var(--light) 0 50%) 0 0 / 25% 25%;
+	}
+
+	.chess__piece,
+	.chess__mark {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 12.5%;
+		height: 12.5%;
+		transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%));
+	}
+
+	.chess__mark {
+		background: rgb(217 213 202 / 0.2);
+	}
+
+	.chess__piece {
+		stroke-width: 1.4;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		transition:
+			transform 0.32s var(--ease),
+			opacity 0.2s linear;
+	}
+
+	.chess__piece.is-w {
+		fill: var(--ivory);
+		stroke: var(--obsidian);
+	}
+
+	.chess__piece.is-b {
+		fill: var(--obsidian);
+		stroke: var(--ivory);
+	}
+
+	.chess__piece.is-taken {
+		opacity: 0;
+	}
+
+	.chess__side {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+		min-width: 0;
+	}
+
+	.chess__summary {
+		font-size: var(--t-small);
+		line-height: 1.5;
+		color: var(--fg-2);
+	}
+
+	.chess__summary::first-letter {
+		text-transform: uppercase;
+	}
+
+	/* Takes the height the board leaves over, and scrolls inside it. */
+	.chess__moves {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-content: start;
+		flex: 1 1 0;
+		min-height: 7rem;
+		overflow-y: auto;
+		scrollbar-width: thin;
+		scrollbar-color: var(--line-3) transparent;
+		border-block: 1px solid var(--line);
+		padding-block: 0.5rem;
+		font-family: var(--font-mono);
+		font-size: 0.82rem;
+	}
+
+	.chess__moves :global(li) {
+		display: flex;
+		align-items: center;
+	}
+
+	.chess__moves :global(li[data-n])::before {
+		content: attr(data-n) '.';
+		flex: none;
+		width: 2.25rem;
+		color: var(--meta);
+	}
+
+	.chess__moves :global(button) {
+		flex: 1;
+		padding: 0.25rem 0.5rem;
+		border: 0;
+		background: none;
+		color: var(--fg-2);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	.chess__moves :global(button:hover) {
+		color: var(--fg);
+	}
+
+	.chess__moves :global(button[aria-current]) {
+		background: var(--graphite);
+		color: var(--fg);
+	}
+
+	.chess__controls {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 6px;
+	}
+
+	/* Without JavaScript there is nothing to control. */
+	:global(html:not(.js)) .chess__controls {
+		display: none;
+	}
+
+	.chess__controls button {
+		display: grid;
+		place-items: center;
+		height: 2.75rem;
+		padding: 0;
+		border: 1px solid var(--line-2);
+		background: none;
+		color: var(--fg);
+		cursor: pointer;
+		transition: border-color 0.4s var(--ease);
+	}
+
+	.chess__controls button:hover:enabled {
+		border-color: var(--fg-2);
+	}
+
+	.chess__controls button:disabled {
+		opacity: 0.45;
+		cursor: default;
+	}
+
+	.chess__controls svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.5;
+		stroke-linecap: square;
+	}
+
+	.chess__ratings {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 6px;
+	}
+
+	.chess__ratings[hidden],
+	.chess__mark[hidden] {
+		display: none;
+	}
+
+	.chess__ratings dd {
+		font-size: 1.25rem;
+	}
+
+	.chess__link {
+		align-self: start;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+	}
+
+	@media (max-width: 760px) {
+		.chess__grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.chess__moves {
+			flex: none;
+			max-height: 11rem;
+		}
+
+		/* Keep the controls next to the board. */
+		.chess__controls {
+			order: -1;
+		}
+	}
+</style>
